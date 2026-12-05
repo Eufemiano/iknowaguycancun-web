@@ -994,7 +994,7 @@ function resetIdle(){clearTimeout(idle);if(document.body.classList.contains('kio
 $('kReset').onclick=reset;window.addEventListener('hashchange',kiosk);
 
 /* Google Analytics 4: put the measurement ID (G-XXXXXXX). Empty = no tracking and no cookie banner. */
-const GA_ID='';
+const GA_ID='G-4CRHEK1XN7';
 function loadGA(){if(!GA_ID||window.gtag)return;const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',GA_ID,{anonymize_ip:true})}
 function ckInit(){if(!GA_ID)return;let v=null;try{v=localStorage.getItem('ikag-ck')}catch(e){}if(v==='y'){loadGA();return}if(v==='n')return;const b=$('ck');$('ckT').innerHTML=t('We use cookies to count visits and improve this site. <a href="privacidad.html">Privacy notice</a>','Usamos cookies para contar visitas y mejorar esta página. <a href="privacidad.html">Aviso de privacidad</a>');$('ckY').textContent=t('Accept','Aceptar');$('ckN').textContent=t('Decline','Rechazar');b.classList.add('on');$('ckY').onclick=()=>{try{localStorage.setItem('ikag-ck','y')}catch(e){}b.classList.remove('on');loadGA()};$('ckN').onclick=()=>{try{localStorage.setItem('ikag-ck','n')}catch(e){}b.classList.remove('on')}}
 let saved='en';try{saved=localStorage.getItem('ikag-lang')||'en'}catch(e){}
