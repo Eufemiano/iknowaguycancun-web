@@ -56,7 +56,7 @@ nav .links a{text-decoration:none}
 .lang{display:flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden;flex:none}
 .lang button{border:0;border-radius:0;min-height:36px;padding:4px 12px;font-size:14px}
 .lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-@media(max-width:820px){nav .links{display:none}.lang{margin-left:auto}.lang.cur{margin-left:6px}@media(max-width:480px){nav .wrap{gap:8px}nav .logo{height:19px}}@media(max-width:380px){.sbar a.btn.red{font-size:12px;padding:10px 8px;letter-spacing:.02em}.lang button{min-height:30px;padding:2px 8px;font-size:12px}.lang{border-width:1.5px}}}
+@media(max-width:820px){nav .links{display:none}.lang{margin-left:auto}.lang.cur{margin-left:6px}@media(max-width:480px){nav .wrap{gap:8px}nav .logo{height:19px}}@media(max-width:380px){.sbar a.btn.red{font-size:12px;padding:10px 8px;letter-spacing:.02em;min-width:0;overflow:hidden}.lang button{min-height:30px;padding:2px 8px;font-size:12px}.lang{border-width:1.5px}}}
 /* hero */
 .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,64px);align-items:center}
 .hero .sub{font-size:clamp(17px,2vw,20px);margin:20px 0 28px;max-width:34ch}
@@ -675,7 +675,7 @@ function renderPasses(){renderPassCat();
   const ord=[...PASSES].sort((a,b)=>(b.best?1:0)-(a.best?1:0)||b.d-a.d);
   $('passes').innerHTML=ord.map(x=>{const pd=Math.round(x.p/x.d),sel=P.d===x.d;return `<div class="pass${x.best?' best':''}${x.d===2?' hot':''}${sel?' sel':''}">${x.best?`<span class="tag">${t('Best value','El que más conviene')}</span>`:''}
   <div class="ph"><span class="days">${x.d} ${t('days','días')}</span></div>
-  <div class="pday"><b data-usd="${pd}" data-short="1">${usd(pd).replace(' MXN','')}</b><small>${CUR==='MXN'?'MXN ':''}/ ${t('day','día')}</small></div>
+  <div class="pday"><b data-usd="${x.p/x.d}" data-short="1">${usd(x.p/x.d).replace(' MXN','')}</b><small>${CUR==='MXN'?'MXN ':''}/ ${t('day','día')}</small></div>
   <div class="tot">${usd(x.p)} ${t('total','en total')}</div>
   ${x.best?'':`<div class="same">✓ ${t('Same benefits, fewer days','Mismos beneficios, menos días')}</div>`}
   ${x.best?`<ul class="pinc"><li>${t('Unlimited private rides','Viajes privados ilimitados')}</li><li>${t('Airport drop-off included','Traslado al aeropuerto incluido')}</li><li>${t('Up to 6 people, one price','Hasta 6 personas, un solo precio')}</li></ul>`:''}
@@ -883,11 +883,11 @@ function renderCars(){const z=ZONES[A.z];
   $('cars').innerHTML=[2,1,0].map(i=>{const p=trip(z[2][i]),sel=A.c==i;return `<button class="car c${i}${sel?' sel':''}" aria-pressed="${sel}" data-car="${i}">${i==2?`<span class="tag">${t('Most space','Más espacio')}</span>`:''}<span class="cn">${t(CARS[i][0],CARS[i][1])}</span><span class="cpw"><b data-usd="${p}" data-short="1">${usd(p).replace(' MXN','')}</b><small>${CUR==='MXN'?'MXN':''}${A.d==2?' '+t('round trip · save $10','redondo · ahorras $10'):''}</small></span><span class="cc">${t(CARS[i][2],CARS[i][3])} ${t('people','personas')}</span><span class="cs">${sel?t('Selected ✓','Elegido ✓'):t('Choose','Elegir')}</span></button>`}).join('')}
 let inAir=false,SEC='';
 function sbSync(){const a=$('sbMain');if(!a)return;inAir=SEC==='airport';const L2=(l,p)=>`<span>${l}</span>`+(p?` · <span>${p}</span>`:'');
-  if(SEC==='airport'){a.href='#airActs';a.innerHTML=L2(t('Book airport','Reservar aeropuerto'),esc($('airP').textContent))}
-  else if(SEC==='quote'){a.href='#sum';let c={};try{c=calc()}catch(_){}a.innerHTML=L2(t('Book tour','Reservar tour'),c&&c.total&&!c.ask?usd(c.total).replace(' MXN',''):'')}
+  if(SEC==='airport'){a.href='#airActs';a.innerHTML=L2(t('Book ride','Reservar'),esc($('airP').textContent))}
+  else if(SEC==='quote'){a.href='#sum';let c={};try{c=calc()}catch(_){}a.innerHTML=L2(t('Book tour','Reservar'),c&&c.total&&!c.ask?usd(c.total).replace(' MXN',''):'')}
   else if(SEC==='shop'){a.href='#sizes';a.innerHTML=L2(t('Reserve my tee','Apartar playera'),t('size ','talla ')+SZ)}
   else if(SEC==='ooo'){const x=PASSES.find(z=>z.d===P.d)||PASSES[0];a.href='#passes';a.innerHTML=L2(t('Get your Pass','Quiero mi Pass'),usd(x.p).replace(' MXN',''))}
-  else{a.href='#ooo';a.innerHTML=`<span>${t('Get your Pass','Quiero mi Pass')} · ${usd(60).replace(' MXN','')}${t('/day','/día')}</span>`}}
+  else{a.href='#ooo';const bp=PASSES.find(z=>z.best)||PASSES[0];a.innerHTML=`<span>${CUR==='MXN'?t('My Pass','Mi Pass'):t('Get your Pass','Quiero mi Pass')} · ${usd(bp.p/bp.d).replace(' MXN','')}${t('/day','/día')}</span>`}}
 function firstMiss(root,q){for(const[miss,k]of q)if(miss){const e=document.querySelector(root+' [data-k="'+k+'"]');if(e)return e.closest(root+' .fields>div')||e.closest(root+'>div')||e}return null}
 function airTarget(){const arr=A.d!=1,dep=A.d!=0;
   if(!A.stay.trim())return document.querySelector('label[for=stay]');
@@ -955,7 +955,7 @@ function setLang(l){
   try{localStorage.setItem('ikag-lang',l)}catch(e){}
 }
 
-function fxText(root){if(CUR!=='MXN')return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentNode;if(!p||/^(SCRIPT|STYLE)$/.test(p.nodeName)||p.closest('[data-usd]'))continue;const v=n.nodeValue;if(v.indexOf('$')<0)continue;const r=v.replace(/\$(\d[\d,]*)(?![\d,]*\s?MXN)/g,(m,a)=>'$'+(parseInt(a.replace(/,/g,''))*FX).toLocaleString('en-US')+' MXN');if(r!==v)n.nodeValue=r;}}
+function fxText(root){if(CUR!=='MXN')return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentNode;if(!p||/^(SCRIPT|STYLE)$/.test(p.nodeName)||p.closest('[data-usd],#sbMain'))continue;const v=n.nodeValue;if(v.indexOf('$')<0)continue;const r=v.replace(/\$(\d[\d,]*)(?![\d,]*\s?MXN)/g,(m,a)=>'$'+(parseInt(a.replace(/,/g,''))*FX).toLocaleString('en-US')+' MXN');if(r!==v)n.nodeValue=r;}}
 function fxStatic(){document.querySelectorAll('[data-usd]').forEach(e=>{const v=usd(+e.dataset.usd);e.textContent=e.dataset.short?v.replace(' MXN',''):v})}
 let fxBusy=false;new MutationObserver(()=>{if(fxBusy)return;fxBusy=true;fxText(document.body);fxBusy=false}).observe(document.body,{childList:true,subtree:true,characterData:true});
 function setCur(c){CUR=c;$('cUSD').setAttribute('aria-pressed',c==='USD');$('cMXN').setAttribute('aria-pressed',c==='MXN');try{localStorage.setItem('ikag-cur',c)}catch(e){}setLang(L);fxStatic();fxText(document.body)}
