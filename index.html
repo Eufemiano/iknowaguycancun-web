@@ -818,8 +818,10 @@ function renderTour(){
   renderSum();
 }
 const BLOCKED=[/*BLOCKED*/];
+const isLong=x=>['chichen','tulum','coloradas','cozumel','noria'].includes(x.id)||(x.id==='ride'&&S.opt<3);
+const dayBlocked=()=>isLong(cur())&&BLOCKED.includes(S.date);
 function tooSoon(d,tm){if(!d)return false;const m=String(tm||'').match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);let h=12,mi=0;if(m){h=+m[1]%12+(m[3]&&/pm/i.test(m[3])?12:0);mi=+m[2]}const dt=new Date(d+'T00:00:00');dt.setHours(h,mi);return dt-Date.now()<864e5}
-function missingTour(){const x=cur(),m=[];if(!S.date)m.push(t('date','fecha'));else if(tooSoon(S.date,S.time||(x.fixed&&x.fixed[0])))m.push(t('a date at least 24 h from now','una fecha con al menos 24 h de anticipación'));else if(BLOCKED.includes(S.date))m.push(t('another date (that day is fully booked)','otra fecha (ese día ya no hay disponibilidad)'));if(!x.fixed&&!S.time)m.push(x.jet?t('ride time','hora de salida al agua'):x.heli?t('flight time','hora del vuelo'):t('pickup time','hora de recogida'));if(x.yacht&&!S.boat)m.push(t('yacht','yate'));if(!S.hotel.trim())m.push(t('hotel or place','hotel o lugar'));if(!okWa())m.push('WhatsApp');return m}
+function missingTour(){const x=cur(),m=[];if(!S.date)m.push(t('date','fecha'));else if(tooSoon(S.date,S.time||(x.fixed&&x.fixed[0])))m.push(t('a date at least 24 h from now','una fecha con al menos 24 h de anticipación'));else if(dayBlocked())m.push(t('another date (that day is fully booked)','otra fecha (ese día ya no hay disponibilidad)'));if(!x.fixed&&!S.time)m.push(x.jet?t('ride time','hora de salida al agua'):x.heli?t('flight time','hora del vuelo'):t('pickup time','hora de recogida'));if(x.yacht&&!S.boat)m.push(t('yacht','yate'));if(!S.hotel.trim())m.push(t('hotel or place','hotel o lugar'));if(!okWa())m.push('WhatsApp');return m}
 function renderSum(){renderCat();if(cur().boatImgs)renderGal(cur());
   const x=cur(),c=calc(),name=t(x.n[0],x.n[1]);
   const pl=n=>n===1?t('guest','persona'):t('guests','personas');const who=x.pp?` · ${S.g} ${pl(S.g)}${S.kids?` (${S.kids} ${S.kids===1?t('kid','niño'):t('kids','niños')})`:''}`:x.yacht?` · ${S.guests} ${pl(S.guests)}`:x.jet?` · ${S.skis} × ${S.hours} h${S.drone?' + '+t('drone','dron'):''}`:` · ${oTr((x.heli||x.ride)[S.opt][0])}`;
@@ -907,7 +909,7 @@ function airTarget(){const arr=A.d!=1,dep=A.d!=0;
 function passTarget(){if(!P.start&&!P.drop&&!P.hotel.trim()&&!C.wa)return $('passes');
   return firstMiss('#passForm',[[!P.start,'start'],[!P.drop||(P.start&&(P.drop<P.start||P.drop>dropMax())),'drop'],[!P.hotel.trim()||(H2Z[hk(P.hotel)]!==undefined&&H2Z[hk(P.hotel)]!==0),'photel'],[!okWa(),'wa']])||$('pacts')}
 function tourTarget(){const x=cur();if(x.yacht&&!S.boat)return $('tPick');
-  return firstMiss('#fields',[[!S.date||tooSoon(S.date,S.time||(x.fixed&&x.fixed[0]))||BLOCKED.includes(S.date),'date'],[!x.fixed&&!S.time,'time'],[!S.hotel.trim(),'hotel'],[!okWa(),'wa']])||$('sum')}
+  return firstMiss('#fields',[[!S.date||tooSoon(S.date,S.time||(x.fixed&&x.fixed[0]))||dayBlocked(),'date'],[!x.fixed&&!S.time,'time'],[!S.hotel.trim(),'hotel'],[!okWa(),'wa']])||$('sum')}
 function goSec(e){const T={airport:airTarget,ooo:passTarget,quote:tourTarget,shop:()=>document.querySelector('#shop .tagline')||$('sizes')}[SEC];if(!T)return;e.preventDefault();const el=T();if(!el)return;
   const nv=document.querySelector('nav'),off=(nv?nv.getBoundingClientRect().height:70)+14;
   scrollTo({top:el.getBoundingClientRect().top+scrollY-off,behavior:'smooth'});if(el.id!=='passes'&&el.id!=='sum'&&el.id!=='pacts'&&!el.classList.contains('tagline')){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}}
