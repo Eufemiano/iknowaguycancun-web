@@ -632,6 +632,7 @@ const contactFields=(noMail)=>{const id='f'+(++FID);return `<div><label for="${i
 const san=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
 const refOf=parts=>parts.filter(Boolean).map(san).filter(Boolean).join('_').slice(0,200);
 const payUrl=(u,ref)=>u+(u.includes('?')?'&':'?')+'prefilled_email='+encodeURIComponent(C.email.trim())+'&locale='+(L==='es'?'es':'en')+(ref?'&client_reference_id='+encodeURIComponent(ref):'');
+const dropMax=()=>P.start?addD(P.start,P.d+4):'';
 const passRef=()=>refOf(['PASS'+P.d+'D','IN '+P.start,'APT '+P.drop,P.hotel,H2Z[hk(P.hotel)]===undefined?'NOLISTA':'','WA '+C.cc+waDigits()]);
 function tourRef(){const x=cur();const who=x.pp?'G'+S.g+(S.kids?'K'+S.kids:''):x.yacht?'G'+S.guests+' '+(S.boat.split(' ')[0]||'')+' '+S.yh+'H':x.jet?S.skis+'JET '+S.hours+'H'+(S.drone?' DRONE':''):'OPT'+S.opt;
  const ex=[S.combos?S.combos+'COMBO':'',S.tees?S.tees+'TEE':'',S.caps?S.caps+'CAP':''].filter(Boolean).join(' ');
@@ -690,12 +691,12 @@ function renderPasses(){renderPassCat();
 }
 function renderPassForm(){
   $('passForm').innerHTML=`<h3>${t('Your pass details','Datos de tu pase')}</h3>
-  <div class="fields">${fld('start',t('Pass start date','Fecha de inicio del pase'),{v:P.start,type:'date',min:tomorrow()})}${fld('drop',t('Airport drop-off date','Fecha de tu traslado al aeropuerto'),{v:P.drop,type:'date',min:P.start||tomorrow(),max:P.start?addD(P.start,5):''})}${fld('photel',t('Hotel or place you stay','Hotel o lugar donde te hospedas'),{v:P.hotel,list:'allHotels',ph:t('Type your hotel or Airbnb','Escribe tu hotel o Airbnb')})}${contactFields(1)}</div><p class="mute" style="font-size:14px;margin-top:8px">${t('Your airport drop-off is included, up to 5 days after your pass starts. Just pick the date; we set the pickup time with you on WhatsApp.','Tu traslado al aeropuerto está incluido, hasta 5 días después del inicio de tu pase. Solo elige la fecha; la hora la coordinamos contigo por WhatsApp.')}</p><div id="pacts"></div>`;
+  <div class="fields">${fld('start',t('Pass start date','Fecha de inicio del pase'),{v:P.start,type:'date',min:tomorrow()})}${fld('drop',t('Airport drop-off date','Fecha de tu traslado al aeropuerto'),{v:P.drop,type:'date',min:P.start||tomorrow(),max:dropMax()})}${fld('photel',t('Hotel or place you stay','Hotel o lugar donde te hospedas'),{v:P.hotel,list:'allHotels',ph:t('Type your hotel or Airbnb','Escribe tu hotel o Airbnb')})}${contactFields(1)}</div><p class="mute" style="font-size:14px;margin-top:8px">${t('Your airport drop-off is included, up to 5 days after your pass ends. Just pick the date; we set the pickup time with you on WhatsApp.','Tu traslado al aeropuerto está incluido, hasta 5 días después de que termine tu pase. Solo elige la fecha; la hora la coordinamos contigo por WhatsApp.')}</p><div id="pacts"></div>`;
   renderPassActs();
 }
 function renderPassActs(){
   const x=PASSES.find(p=>p.d===P.d);
-  const m=[];if(!P.start)m.push(t('start date','fecha de inicio'));if(!P.drop)m.push(t('airport drop-off date','fecha del traslado al aeropuerto'));else if(P.start&&P.drop<P.start)m.push(t('an airport date on or after your start date','una fecha de aeropuerto igual o posterior al inicio'));else if(P.start&&P.drop>addD(P.start,5))m.push(t('an airport date within 5 days of your start date','una fecha de aeropuerto dentro de los 5 días siguientes al inicio'));if(!P.hotel.trim())m.push(t('hotel or place','hotel o lugar'));if(!okWa())m.push('WhatsApp');
+  const m=[];if(!P.start)m.push(t('start date','fecha de inicio'));if(!P.drop)m.push(t('airport drop-off date','fecha del traslado al aeropuerto'));else if(P.start&&P.drop<P.start)m.push(t('an airport date on or after your start date','una fecha de aeropuerto igual o posterior al inicio'));else if(P.start&&P.drop>dropMax())m.push(t('an airport date no later than 5 days after your pass ends','una fecha de aeropuerto de máximo 5 días después de que termine tu pase'));if(!P.hotel.trim())m.push(t('hotel or place','hotel o lugar'));if(!okWa())m.push('WhatsApp');
   const pz=H2Z[hk(P.hotel)],away=pz!==undefined&&pz!==0;
   const ok=!m.length&&!away;
   const awayMsg=away?`<p class="need">${t('The Pass covers stays in Cancún only (Hotel Zone and Downtown). Staying in '+ZONES[pz][0]+'? Text Franco and he will quote your rides.','El Pass es solo para hospedajes en Cancún (Zona Hotelera y Centro). ¿Te quedas en '+ZONES[pz][1]+'? Escríbele a Franco y te cotiza tus viajes.')}</p>`:'';
@@ -904,7 +905,7 @@ function airTarget(){const arr=A.d!=1,dep=A.d!=0;
   const oth=A.airline==='Other'||A.airline==='Otra';
   return firstMiss('#airForm',[[arr&&!A.aDate,'aDate'],[arr&&!A.flight.trim(),'flight'],[arr&&!A.airline,'airline'],[arr&&oth&&!A.airlineO.trim(),'airlineO'],[arr&&!A.from.trim(),'from'],[dep&&!A.pDate,'pDate'],[A.d==1&&!A.pTime,'pTime'],[A.d==1&&!A.room.trim(),'room'],[!(+A.guests>0),'guests'],[!okWa(),'wa']])||document.querySelector('#airport .aprice')}
 function passTarget(){if(!P.start&&!P.drop&&!P.hotel.trim()&&!C.wa)return $('passes');
-  return firstMiss('#passForm',[[!P.start,'start'],[!P.drop||(P.start&&(P.drop<P.start||P.drop>addD(P.start,5))),'drop'],[!P.hotel.trim()||(H2Z[hk(P.hotel)]!==undefined&&H2Z[hk(P.hotel)]!==0),'photel'],[!okWa(),'wa']])||$('pacts')}
+  return firstMiss('#passForm',[[!P.start,'start'],[!P.drop||(P.start&&(P.drop<P.start||P.drop>dropMax())),'drop'],[!P.hotel.trim()||(H2Z[hk(P.hotel)]!==undefined&&H2Z[hk(P.hotel)]!==0),'photel'],[!okWa(),'wa']])||$('pacts')}
 function tourTarget(){const x=cur();if(x.yacht&&!S.boat)return $('tPick');
   return firstMiss('#fields',[[!S.date||tooSoon(S.date,S.time||(x.fixed&&x.fixed[0]))||BLOCKED.includes(S.date),'date'],[!x.fixed&&!S.time,'time'],[!S.hotel.trim(),'hotel'],[!okWa(),'wa']])||$('sum')}
 function goSec(e){const T={airport:airTarget,ooo:passTarget,quote:tourTarget,shop:()=>document.querySelector('#shop .tagline')||$('sizes')}[SEC];if(!T)return;e.preventDefault();const el=T();if(!el)return;
@@ -983,7 +984,7 @@ document.addEventListener('click',e=>{
 });
 const KM={cc:[C,'cc'],start:[P,'start'],photel:[P,'hotel'],drop:[P,'drop'],ptime:[P,'time'],wa:[C,'wa'],email:[C,'email'],date:[S,'date'],time:[S,'time'],hotel:[S,'hotel'],boat:[S,'boat'],aDate:[A,'aDate'],flight:[A,'flight'],airline:[A,'airline'],airlineO:[A,'airlineO'],from:[A,'from'],dest:[A,'dest'],guests:[A,'guests'],pDate:[A,'pDate'],pTime:[A,'pTime'],place:[A,'place'],room:[A,'room'],outAir:[A,'outAir']};
 function yClamp(){const mx=/^Agavero/.test(S.boat||'')?17:20;if(S.guests>mx)S.guests=mx;const o=$('o_guests');if(o)o.textContent=S.guests}
-function onField(e){const k=e.target.dataset&&e.target.dataset.k;if(!k||!KM[k])return;const[o,p]=KM[k];o[p]=e.target.value;if(k==='boat'){yClamp();renderCat()}if(k==='start'){const dr=document.querySelector('#passForm [data-k="drop"]');if(dr){dr.min=P.start||tomorrow();dr.max=P.start?addD(P.start,5):''}}
+function onField(e){const k=e.target.dataset&&e.target.dataset.k;if(!k||!KM[k])return;const[o,p]=KM[k];o[p]=e.target.value;if(k==='boat'){yClamp();renderCat()}if(k==='start'){const dr=document.querySelector('#passForm [data-k="drop"]');if(dr){dr.min=P.start||tomorrow();dr.max=dropMax()}}
   if(k==='wa'||k==='email'||k==='cc')document.querySelectorAll(`[data-k="${k}"]`).forEach(i=>{if(i!==e.target)i.value=e.target.value});
   if(k==='airline'&&e.type==='change'){renderAir();return}
   renderPassActs();renderSum();airPrice()}
