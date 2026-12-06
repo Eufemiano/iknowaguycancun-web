@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Verificar reserva · I KNOW A GUY</title>
+<style>
+body{margin:0;background:#FFFBEA;color:#101010;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.w{max-width:560px;margin:0 auto;padding:24px 18px 48px}
+h1{font-size:26px;margin:0 0 6px;letter-spacing:-.5px}
+p{margin:0 0 14px;color:#444}
+textarea{width:100%;box-sizing:border-box;min-height:240px;border:2px solid #101010;border-radius:14px;padding:14px;font:15px/1.4 ui-monospace,Menlo,monospace;background:#fff}
+button{margin-top:12px;width:100%;border:0;border-radius:999px;padding:16px;font:700 17px sans-serif;background:#E3262B;color:#fff}
+#r{margin-top:18px;border-radius:14px;padding:16px;font-weight:700;font-size:18px;display:none}
+#r.ok{display:block;background:#DFF5E3;color:#1f7a3a}
+#r.bad{display:block;background:#FDE2E2;color:#B3161B}
+#r.na{display:block;background:#FFF1C2;color:#6b5200}
+#r small{display:block;font-weight:500;font-size:14px;margin-top:6px;color:#333}
+</style>
+</head>
+<body><div class="w">
+<h1>Verificar reserva</h1>
+<p>Copia el mensaje completo que te mandó el cliente por WhatsApp (mantén presionado → Copiar), pégalo aquí y toca <b>Verificar</b>.</p>
+<textarea id="t" placeholder="Pega aquí el mensaje del cliente"></textarea>
+<button id="b">Verificar</button>
+<div id="r"></div>
+</div>
+<script>
+const vh=x=>{x=String(x).normalize('NFC').replace(/\s+/g,'')+'|ikag26';let h=2166136261;for(const ch of x){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(36).toUpperCase().padStart(7,'0').slice(-6)};
+const r=document.getElementById('r');
+function show(c,msg,sub){r.className=c;r.innerHTML=msg+(sub?'<small>'+sub+'</small>':'')}
+document.getElementById('b').onclick=()=>{
+  const txt=document.getElementById('t').value;
+  const m=[...txt.matchAll(/(?:Código de reserva|Booking code)\s*:\s*([A-Z0-9]{6})/g)].pop();
+  if(!m){show('na','⚠️ Este mensaje no trae código.','Puede ser un mensaje escrito a mano o de antes del código. Revisa el precio con tu lista.');return}
+  const body=txt.slice(0,m.index);
+  if(vh(body)===m[1])show('ok','✅ Mensaje original.','El precio y los datos son los que calculó la página.');
+  else show('bad','❌ El mensaje fue modificado.','Algo cambió después de salir de la página (precio, zona, personas o auto). Revisa el precio con tu lista antes de confirmar.');
+};
+</script>
+</body>
+</html>
