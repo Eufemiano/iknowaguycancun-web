@@ -34,6 +34,9 @@ h1 em{font-style:normal;color:var(--red)}
 .card h2{font:400 clamp(22px,6.4vw,28px)/1.1 'Krona One',Anton,sans-serif;text-transform:uppercase;margin:6px 0 6px}
 .card p{margin:0;font-size:15px}
 .card .go{position:absolute;top:18px;right:20px;font-size:26px;font-weight:800}
+.num{background:#25D366;color:#101010}
+.num .add{display:inline-flex;margin-top:12px;background:#101010;color:#FFFBEA;border-radius:999px;padding:9px 14px;font-weight:800;font-size:14px;text-decoration:none;position:relative;z-index:2}
+.num .tel{font:400 26px/1 Anton,sans-serif;margin-top:8px;letter-spacing:.02em}
 .wifi{background:#101010;color:var(--bg)}
 .wifi h2{color:var(--yl)}
 .pay{background:var(--red);color:#fff}
@@ -70,6 +73,8 @@ h1 em{font-style:normal;color:var(--red)}
 <h1 data-t="h1">Welcome <em>aboard.</em></h1>
 <p class="sub" data-t="sub">You're riding with Franco. Tap what you need.</p>
 
+<div class="card num"><a id="numWa" href="#" style="position:absolute;inset:0;z-index:1" aria-label="Save Franco's number on WhatsApp"></a><span class="go">→</span><span class="k" data-t="nK">💬 WhatsApp</span><h2 data-t="nT">Save my number</h2><p data-t="nP">Tap, send the message, and we keep talking on WhatsApp.</p><div class="tel">+52 993 436 9007</div><a class="add" id="vcf" href="/franco.vcf" data-t="nA">+ Add to contacts</a></div>
+
 <a class="card wifi" id="wifi" href="#"><span class="go">→</span><span class="k">📶 Wi-Fi</span><h2 data-t="wT">Free Wi-Fi</h2><p data-t="wP">Tap, send the message, get the password.</p></a>
 
 <div class="card pay"><span class="k" data-t="pK">💳 Card · Apple Pay · Google Pay</span><h2 data-t="pT">Pay your ride or tip</h2><p data-t="pP">Type the amount: your ride, a tip, or both. Receipt straight to your email.</p>
@@ -91,6 +96,10 @@ const WA='529934369007';
 const T={
  h1:['Welcome <em>aboard.</em>','Bienvenido <em>a bordo.</em>'],
  sub:["You're riding with Franco. Tap what you need.",'Vas con Franco. Toca lo que necesites.'],
+ nK:['💬 WhatsApp','💬 WhatsApp'],
+ nT:['Save my number','Guarda mi número'],
+ nP:['Tap, send the message, and we keep talking on WhatsApp.','Toca, manda el mensaje y seguimos por WhatsApp.'],
+ nA:['+ Add to contacts','+ Agregar a contactos'],
  wT:['Free Wi-Fi','Wi-Fi gratis'],
  wP:['Tap, send the message, get the password.','Toca, manda el mensaje y te llega la clave.'],
  pK:['💳 Card · Apple Pay · Google Pay','💳 Tarjeta · Apple Pay · Google Pay'],
@@ -121,6 +130,12 @@ const WIFI={
  front:"Hi Franco! Wi-Fi please 📶\n¡Hola Franco! ¿Y el Wi-Fi?",
  '':"Hey Franco, Wi-Fi please 📶\nHola Franco, el Wi-Fi porfa"
 };
+const NUM={
+ pass:"Hi Franco! Saving your number 👋\n¡Hola Franco! Guardo tu número",
+ airport:"Hi Franco! Got your number 👋\n¡Hola Franco! Ya tengo tu número",
+ front:"Hey Franco! It's me from the ride 👋\n¡Hola Franco! Soy del viaje",
+ '':"Hi Franco! 👋\n¡Hola Franco!"
+};
 let L='en';
 try{L=localStorage.getItem('ikag-lang')||((navigator.language||'').toLowerCase().startsWith('es')?'es':'en')}catch(e){}
 const wa=txt=>`https://wa.me/${WA}?text=${encodeURIComponent(txt)}`;
@@ -129,6 +144,7 @@ function setLang(l){
  document.querySelectorAll('[data-t]').forEach(e=>{const v=T[e.dataset.t];if(v)e.innerHTML=v[i]});
  document.getElementById('lEN').classList.toggle('on',i===0);document.getElementById('lES').classList.toggle('on',i===1);
  document.getElementById('wifi').href=wa(WIFI[F]||WIFI['']);
+ document.getElementById('numWa').href=wa(NUM[F]||NUM['']);
  document.getElementById('waLink').href=wa('Hi Franco! 👋 / ¡Hola Franco!');
  document.title=i?'Bienvenido a bordo · I KNOW A GUY':'Welcome aboard · I KNOW A GUY';
  try{localStorage.setItem('ikag-lang',l)}catch(e){}
