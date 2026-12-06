@@ -133,13 +133,13 @@ const WIFI={
 const NUM={
  pass:"Hi Franco! Saving your number 👋\n¡Hola Franco! Guardo tu número",
  airport:"Hi Franco! I need a ride to the airport ✈️\nPickup time: \n¡Hola Franco! Necesito ir al aeropuerto. Hora: ",
- front:"Hey Franco! It's me from the ride 👋\n¡Hola Franco! Soy del viaje",
+ front:"Hey Franco! Airport ride please ✈️\nPickup time: \n¡Hola Franco! Quiero mi viaje al aeropuerto. Hora: ",
  '':"Hi Franco! 👋\n¡Hola Franco!"
 };
 let L='en';
 try{L=localStorage.getItem('ikag-lang')||((navigator.language||'').toLowerCase().startsWith('es')?'es':'en')}catch(e){}
 const wa=txt=>`https://wa.me/${WA}?text=${encodeURIComponent(txt)}`;
-if(F==='airport'){T.nK=['✈ Airport ride','✈ Viaje al aeropuerto'];T.nT=['Book my airport ride','Reserva tu viaje al aeropuerto'];T.nP=['Tap, type your pickup time and send. Pay at pickup.','Toca, escribe tu hora de recogida y manda. Pagas al subir.']}
+if(F==='airport'||F==='front'){T.nK=['✈ Airport ride','✈ Viaje al aeropuerto'];T.nT=['Book my airport ride','Reserva tu viaje al aeropuerto'];T.nP=['Tap, type your pickup time and send. Pay at pickup.','Toca, escribe tu hora de recogida y manda. Pagas al subir.']}
 function setLang(l){
  L=l;const i=l==='es'?1:0;document.documentElement.lang=l;
  document.querySelectorAll('[data-t]').forEach(e=>{const v=T[e.dataset.t];if(v)e.innerHTML=v[i]});
