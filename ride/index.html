@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light only">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Welcome aboard · I KNOW A GUY</title>
+<meta name="description" content="You're riding with Franco. Free Wi-Fi, pay your ride, and the Pass.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFBEA">
+<link rel="icon" href="/img/avatar.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Krona+One&family=Montserrat:wght@500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFFBEA;--ink:#101010;--red:#E62727;--yl:#FFDE00;--mint:#A9D3C9;--mute:#55575c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Montserrat,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:520px;margin:0 auto;padding:18px 16px calc(28px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{height:22px;width:auto;color:var(--ink)}
+.lang{display:flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.lang button{font:700 13px Montserrat,sans-serif;border:0;background:transparent;color:var(--ink);padding:6px 12px;cursor:pointer}
+.lang button.on{background:var(--ink);color:var(--bg)}
+h1{font:400 clamp(28px,8vw,40px)/1.08 'Krona One',Anton,sans-serif;text-transform:uppercase;margin:26px 0 8px;letter-spacing:.01em}
+h1 em{font-style:normal;color:var(--red)}
+.sub{margin:0 0 20px;font-size:17px;color:#222}
+.paid{display:none;background:#101010;color:var(--bg);border-radius:20px;padding:16px 18px;margin:18px 0 4px}
+.paid.on{display:block}
+.paid b{font:400 22px 'Krona One',Anton,sans-serif;text-transform:uppercase;display:block;margin-bottom:4px}
+.paid a{display:inline-flex;margin-top:12px;background:var(--yl);color:#101010;border-radius:999px;padding:10px 16px;font-weight:800;text-decoration:none}
+.card{display:block;position:relative;border-radius:24px;padding:20px 20px 18px;margin:12px 0;text-decoration:none;color:inherit;overflow:hidden;transition:transform .12s}
+.card:active{transform:scale(.98)}
+.card .k{font:600 12px Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.08em;opacity:.8}
+.card h2{font:400 clamp(22px,6.4vw,28px)/1.1 'Krona One',Anton,sans-serif;text-transform:uppercase;margin:6px 0 6px}
+.card p{margin:0;font-size:15px}
+.card .go{position:absolute;top:18px;right:20px;font-size:26px;font-weight:800}
+.wifi{background:#101010;color:var(--bg)}
+.wifi h2{color:var(--yl)}
+.pay{background:var(--red);color:#fff}
+.pay .row{display:flex;gap:10px;margin-top:14px}
+.pay .row a{flex:1;text-align:center;background:#fff;color:#101010;border:2px solid #fff;border-radius:999px;padding:13px 10px;font-weight:800;text-decoration:none;font-size:15px}
+.pay .row a.alt{background:transparent;color:#fff;border:2px solid #fff}
+.pass{background:var(--mint)}
+.pass .rings{height:34px;width:auto;display:block;margin-bottom:6px}
+.pass .tag{display:inline-block;margin-top:10px;background:var(--yl);border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px}
+.air{background:#fff;border:2px solid #101010}
+.air .price{font:400 30px/1 Anton,sans-serif;margin-top:8px}
+.air .price small{font:600 13px Montserrat,sans-serif;color:var(--red);text-transform:uppercase;letter-spacing:.06em;margin-left:6px}
+.more{display:flex;gap:10px;margin-top:18px}
+.more a{flex:1;text-align:center;border:2px solid #101010;border-radius:999px;padding:12px 8px;font-weight:700;color:#101010;text-decoration:none;font-size:14px}
+.foot{margin-top:22px;text-align:center;font-size:13px;color:var(--mute)}
+.foot a{color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a href="/" aria-label="I KNOW A GUY"><svg class="logo" role="img" aria-label="I KNOW A GUY." xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2109 295"><g transform="translate(-121,-187)"><path d="M1330.5,382.2 L1330.8,383.5 L1332.0,384.8 L1335.5,385.8 L1343.2,385.8 L1348.5,384.8 L1359.2,384.8 L1364.5,385.8 L1374.2,385.8 L1379.5,384.8 L1385.2,384.8 L1388.8,385.5 L1393.0,385.5 L1396.5,384.8 L1401.5,384.2 L1402.8,382.5 L1402.5,381.0 L1401.2,378.8 L1389.8,363.2 L1387.2,360.8 L1384.8,360.0 L1349.0,360.0 L1347.0,360.5 L1345.2,361.5 L1343.5,363.5 L1342.0,366.0 L1332.2,378.5 L1331.0,380.5Z M879.2,289.8 L874.0,281.2 L872.5,279.8 L871.5,279.2 L870.0,279.2 L868.5,280.0 L866.0,282.5 L864.0,285.2 L857.0,292.5 L855.0,295.2 L850.0,300.5 L845.8,306.5 L845.8,310.0 L848.8,315.5 L851.5,323.5 L853.0,332.5 L853.0,341.2 L850.8,352.2 L848.0,360.0 L844.0,367.5 L838.0,375.2 L832.2,381.0 L827.2,385.0 L820.0,389.5 L813.2,392.8 L804.2,395.8 L795.0,397.8 L778.5,398.0 L770.5,396.5 L761.5,393.8 L750.8,388.5 L740.5,381.0 L735.8,376.2 L730.2,369.2 L726.0,362.5 L723.0,355.2 L721.2,349.2 L719.8,341.2 L719.8,332.5 L720.8,326.8 L723.0,318.5 L727.2,309.8 L727.0,307.5 L726.0,305.8 L721.8,301.2 L719.8,298.5 L709.8,288.2 L707.8,285.5 L702.8,280.8 L701.2,280.2 L700.0,280.5 L698.2,282.0 L694.8,287.2 L688.0,300.8 L684.2,310.5 L681.0,324.2 L681.0,326.5 L680.0,331.5 L680.0,342.2 L682.5,358.2 L686.2,370.2 L696.0,389.5 L700.0,395.2 L707.5,404.0 L716.5,412.8 L725.8,419.8 L732.8,424.2 L743.8,429.8 L757.5,434.5 L764.5,436.2 L781.5,438.8 L791.2,438.8 L796.5,437.8 L802.0,437.5 L814.2,435.2 L826.2,431.5 L835.0,427.8 L843.5,423.0 L850.0,418.8 L860.2,410.8 L867.8,403.2 L875.8,393.0 L881.2,384.0 L886.5,372.2 L889.5,363.2 L891.5,354.0 L891.8,349.5 L892.8,344.2 L892.8,332.5 L890.5,318.8 L888.5,311.5 L884.5,300.5Z M1938.0,280.2 L1938.2,282.2 L1941.0,286.2 L1961.0,307.5 L1963.0,310.2 L1970.0,317.5 L1972.0,320.2 L1980.5,328.8 L1986.0,335.2 L1997.0,346.5 L2004.0,354.8 L2005.0,358.0 L2005.2,404.8 L2006.5,408.2 L2008.8,410.8 L2010.5,411.8 L2014.5,412.8 L2039.2,412.8 L2043.2,411.8 L2045.8,410.0 L2047.2,407.5 L2047.8,405.0 L2047.8,358.0 L2048.8,354.8 L2062.2,339.8 L2069.2,333.0 L2074.8,326.5 L2085.8,315.2 L2087.8,312.5 L2097.8,302.2 L2103.2,295.8 L2112.2,286.8 L2113.2,284.8 L2113.2,282.2 L2111.5,280.0 L2108.0,278.5 L2105.2,278.0 L2075.5,278.0 L2071.5,279.0 L2068.8,280.8 L2062.5,288.0 L2055.5,294.8 L2035.0,317.5 L2033.0,320.2 L2028.5,324.8 L2027.0,325.5 L2025.5,325.5 L2023.2,324.0 L2018.2,319.0 L2012.8,312.5 L1995.8,294.2 L1993.8,291.5 L1982.0,279.5 L1977.2,278.0 L1941.2,278.0 L1939.0,278.8Z M1761.8,282.8 L1761.0,285.8 L1761.0,358.2 L1762.0,364.0 L1764.2,372.2 L1767.0,379.0 L1769.0,382.5 L1776.0,392.2 L1780.5,396.8 L1785.8,400.8 L1789.8,403.2 L1798.5,407.5 L1807.5,410.5 L1818.5,412.8 L1824.2,412.8 L1827.8,413.5 L1832.0,413.5 L1835.5,412.8 L1851.2,412.8 L1856.5,413.8 L1860.2,413.8 L1865.5,412.8 L1870.2,412.8 L1878.0,411.2 L1887.8,408.0 L1897.0,403.2 L1902.0,399.8 L1907.0,395.2 L1911.8,390.2 L1915.8,385.0 L1919.8,378.0 L1923.5,367.2 L1924.8,361.2 L1924.8,351.5 L1925.8,346.2 L1925.8,339.5 L1924.8,334.2 L1924.8,330.5 L1925.8,325.0 L1925.8,307.5 L1924.8,302.2 L1924.8,298.5 L1925.8,293.2 L1925.8,288.5 L1924.5,283.2 L1923.8,281.8 L1922.0,280.0 L1920.2,279.0 L1916.2,278.0 L1891.8,278.0 L1889.2,278.5 L1887.2,279.5 L1885.0,281.8 L1884.0,283.5 L1883.2,286.8 L1884.0,291.5 L1884.0,352.2 L1882.5,360.0 L1880.8,364.2 L1878.0,368.2 L1872.2,373.5 L1864.8,377.5 L1853.2,380.0 L1831.5,380.0 L1823.8,378.5 L1818.5,376.8 L1813.5,374.0 L1808.0,368.8 L1806.2,366.0 L1804.0,360.8 L1802.8,354.2 L1802.8,285.8 L1802.2,283.2 L1801.0,281.0 L1799.0,279.2 L1795.0,278.0 L1769.8,278.0 L1766.5,278.8 L1763.8,280.2Z M1572.0,313.2 L1567.2,322.5 L1565.2,328.5 L1563.0,339.5 L1563.0,353.2 L1565.2,364.2 L1569.8,376.0 L1577.0,387.2 L1585.5,395.8 L1594.8,402.2 L1603.8,406.8 L1609.8,409.0 L1617.5,411.2 L1626.5,412.8 L1706.2,412.8 L1714.0,411.2 L1718.0,409.8 L1721.5,407.8 L1724.2,405.8 L1728.8,401.2 L1732.2,396.2 L1734.0,392.8 L1735.8,386.2 L1735.8,338.0 L1735.2,335.8 L1734.5,334.5 L1732.5,332.5 L1730.5,331.5 L1728.0,331.0 L1650.0,331.0 L1646.5,332.0 L1643.5,334.5 L1642.0,337.2 L1641.2,340.0 L1641.0,349.2 L1641.5,352.0 L1642.8,355.2 L1644.5,357.8 L1646.2,359.2 L1648.2,360.2 L1650.8,360.8 L1693.8,360.8 L1696.8,361.8 L1698.0,363.0 L1699.0,366.0 L1699.0,371.0 L1698.5,373.5 L1697.5,375.5 L1695.0,378.0 L1693.5,378.8 L1688.2,380.0 L1639.5,380.0 L1631.8,378.8 L1625.5,376.8 L1620.2,374.0 L1615.8,370.8 L1612.0,367.2 L1610.2,365.0 L1607.0,359.2 L1605.0,353.0 L1604.2,348.0 L1605.0,338.8 L1606.8,333.2 L1608.8,329.2 L1612.8,323.5 L1615.5,320.8 L1621.8,316.2 L1626.8,313.8 L1631.5,312.0 L1637.5,310.8 L1681.2,310.8 L1686.5,309.8 L1693.2,309.8 L1698.5,310.8 L1720.2,310.8 L1725.5,309.8 L1728.0,308.8 L1731.2,305.5 L1732.2,303.5 L1732.8,301.0 L1732.5,286.0 L1731.2,282.5 L1728.2,279.5 L1723.2,278.0 L1630.5,278.0 L1614.5,281.2 L1606.8,284.0 L1599.8,287.5 L1591.5,292.5 L1584.5,298.0 L1579.0,303.5Z M1255.2,408.5 L1255.5,410.0 L1256.8,411.2 L1258.8,411.8 L1294.8,411.8 L1297.0,411.2 L1298.2,410.5 L1300.5,408.2 L1308.8,397.0 L1319.8,380.8 L1341.8,351.0 L1360.8,323.8 L1364.2,319.8 L1367.0,318.8 L1369.2,319.8 L1372.5,323.5 L1389.0,347.0 L1395.0,354.8 L1399.0,361.0 L1408.0,372.8 L1414.0,382.0 L1434.2,410.2 L1438.0,411.8 L1473.5,411.8 L1475.8,411.0 L1477.0,409.0 L1476.5,406.8 L1464.8,391.0 L1462.8,387.8 L1456.8,380.0 L1452.8,373.8 L1446.8,366.0 L1442.8,359.8 L1434.8,349.0 L1423.8,332.8 L1415.8,322.0 L1411.8,315.8 L1398.8,298.0 L1393.8,290.5 L1388.2,285.0 L1383.0,281.8 L1377.0,279.2 L1371.2,278.0 L1363.5,278.0 L1354.5,280.2 L1347.2,284.0 L1342.0,288.5 L1315.0,327.0 L1303.0,342.8 L1301.0,346.0 L1286.0,365.8 L1284.0,369.0 L1269.0,388.8 L1267.5,391.2 L1257.8,403.8Z M895.8,281.0 L895.8,283.0 L896.2,284.5 L932.0,355.8 L934.0,361.0 L953.5,400.0 L956.5,404.2 L959.2,407.0 L962.5,409.2 L966.8,411.2 L973.5,412.8 L978.2,412.8 L984.8,411.2 L991.2,407.8 L995.8,403.2 L997.5,400.5 L1007.2,380.8 L1010.2,376.0 L1028.5,339.0 L1030.0,337.8 L1031.8,338.0 L1034.0,340.8 L1063.5,399.0 L1069.2,406.5 L1072.2,408.8 L1077.0,411.2 L1083.5,412.8 L1090.2,412.8 L1096.8,411.2 L1103.2,407.8 L1108.8,402.2 L1110.5,399.5 L1160.2,299.8 L1163.2,295.0 L1166.8,288.0 L1168.2,283.8 L1168.2,280.8 L1167.8,279.8 L1166.0,278.5 L1164.0,278.0 L1129.8,278.0 L1127.2,278.5 L1125.0,279.8 L1122.2,283.2 L1114.0,299.8 L1112.0,305.0 L1100.0,328.8 L1098.0,334.0 L1088.5,353.0 L1087.0,355.0 L1085.0,355.8 L1083.8,355.0 L1082.2,353.0 L1051.2,291.8 L1047.8,286.5 L1044.2,283.0 L1041.5,281.2 L1037.8,279.5 L1034.2,278.5 L1028.8,278.2 L1021.5,280.2 L1016.2,283.2 L1012.2,288.0 L1001.5,310.0 L998.5,314.8 L992.8,327.0 L990.5,330.8 L979.8,352.5 L977.5,355.0 L976.0,355.0 L973.5,352.5 L967.8,341.0 L965.8,335.8 L961.5,327.5 L958.0,319.2 L942.8,289.0 L941.5,285.5 L939.8,282.0 L937.8,279.8 L935.5,278.5 L933.0,278.0 L900.0,278.0 L896.8,279.2Z M494.5,288.5 L492.0,293.2 L491.0,297.5 L491.0,404.8 L492.0,408.0 L494.8,410.8 L498.0,411.8 L526.0,411.8 L530.0,410.5 L532.5,408.0 L533.8,404.0 L533.8,337.0 L534.2,335.0 L535.8,333.8 L538.2,334.8 L544.2,339.8 L551.5,346.8 L554.2,348.8 L561.5,355.8 L573.2,365.8 L581.5,373.8 L593.2,383.8 L600.5,390.8 L611.2,399.8 L617.5,405.8 L622.5,409.2 L627.8,411.5 L634.8,412.8 L638.0,412.5 L642.8,411.5 L647.5,409.5 L650.5,407.5 L654.2,403.2 L656.5,398.8 L657.8,392.2 L657.8,286.8 L657.2,284.2 L656.2,282.2 L653.5,279.5 L651.5,278.5 L649.0,278.0 L622.8,278.0 L618.8,279.2 L616.2,281.8 L615.0,285.8 L615.0,350.0 L614.2,352.2 L613.2,353.0 L611.8,353.0 L608.5,351.0 L591.2,335.0 L588.5,333.0 L580.2,325.0 L568.5,315.0 L559.2,306.0 L556.5,304.0 L550.2,298.0 L547.5,296.0 L534.2,284.0 L530.2,281.2 L525.2,279.2 L519.2,278.0 L512.5,278.0 L506.0,279.5 L499.5,283.0Z M304.2,281.0 L302.8,283.5 L302.0,286.8 L302.0,403.0 L302.8,406.2 L305.0,409.5 L307.5,411.0 L310.8,411.8 L337.2,411.8 L341.2,410.8 L343.8,409.0 L345.2,406.5 L345.8,404.0 L345.8,356.2 L346.0,355.0 L347.0,353.5 L349.0,353.2 L353.0,355.8 L362.8,364.0 L369.0,368.5 L410.5,402.8 L421.8,411.2 L424.0,411.8 L471.2,411.8 L474.0,410.8 L474.2,409.5 L473.8,408.5 L470.2,405.0 L404.5,352.0 L400.2,348.0 L394.8,343.8 L392.2,341.2 L391.8,339.8 L392.5,337.8 L398.8,332.8 L470.0,283.0 L472.0,280.5 L472.0,279.8 L471.2,278.8 L469.0,278.0 L425.8,278.0 L422.5,278.8 L420.0,280.0 L412.8,285.0 L405.0,291.0 L377.0,311.0 L360.8,322.0 L357.0,325.0 L349.2,329.8 L347.0,329.5 L346.0,328.0 L345.8,326.8 L345.8,286.8 L345.0,283.5 L343.5,280.8 L341.5,279.0 L338.0,278.0 L310.8,278.0 L307.5,278.8Z M171.2,278.5 L169.2,279.5 L167.0,281.8 L166.0,283.5 L165.0,287.5 L165.0,402.2 L165.5,404.8 L167.2,408.2 L168.8,409.5 L171.2,410.8 L175.5,411.8 L202.2,411.8 L205.0,411.2 L208.2,410.0 L211.0,407.8 L212.2,405.5 L212.8,403.0 L212.8,286.8 L212.2,284.2 L211.2,282.2 L209.0,280.0 L207.2,279.0 L203.2,278.0 L173.8,278.0Z M672.5,232.5 L672.5,234.2 L673.2,235.5 L708.0,273.5 L710.0,276.2 L725.0,292.5 L727.0,295.2 L739.5,308.5 L740.8,309.2 L743.0,309.8 L757.8,309.8 L761.0,308.5 L769.8,298.2 L781.8,282.8 L785.0,280.0 L786.8,280.0 L787.8,280.5 L790.0,282.8 L807.0,304.2 L811.5,308.8 L814.5,309.8 L828.8,309.8 L831.0,309.2 L834.8,306.2 L836.8,303.5 L851.8,287.2 L861.8,275.5 L869.8,267.2 L871.8,264.5 L886.2,250.0 L891.8,243.5 L898.2,237.5 L899.5,235.2 L899.5,233.5 L899.0,232.5 L897.8,231.5 L895.8,231.0 L852.0,231.0 L849.8,231.5 L846.0,234.8 L842.0,240.2 L838.0,244.5 L825.0,260.2 L822.2,263.0 L820.8,263.8 L819.2,263.8 L816.8,261.8 L815.8,259.2 L816.2,256.8 L818.5,253.0 L818.5,250.8 L816.8,247.8 L813.8,244.2 L807.8,235.8 L804.0,232.0 L800.8,231.0 L771.0,231.0 L769.0,231.5 L767.0,233.0 L756.0,248.2 L754.5,252.5 L756.2,257.5 L756.2,259.2 L755.2,261.5 L753.8,263.2 L752.5,264.0 L750.8,264.0 L749.5,263.2 L743.8,257.2 L723.5,233.5 L720.8,231.5 L718.8,231.0 L675.2,231.0 L673.0,231.8Z" fill="currentColor" fill-rule="evenodd"/><circle cx="786.1" cy="340.0" r="30.7" fill="#E62727"/><circle cx="2110.5" cy="384.5" r="31.7" fill="#E62727"/></g><path d="M2032.1918116193367 111.0V98.01696206373293H2027.088V95.6H2040.1506871883807V98.01696206373293H2035.046875569044V111.0Z" fill="currentColor"/><path d="M2042.7616741816605 111.0V95.6H2045.1141528289616L2051.848809234771 106.84162323867332H2050.6008803381746L2057.236157598092 95.6H2059.5886362453934L2059.6134810318663 111.0H2056.8947784522L2056.8699336657273 99.85471797095165H2057.4455367439846L2051.8211196618254 109.25005094298722H2050.5291907652286L2044.8245497507046 99.85471797095165H2045.4803767613266V111.0Z" fill="currentColor"/></svg></a>
+  <div class="lang" role="group" aria-label="Language"><button id="lEN" type="button">EN</button><button id="lES" type="button">ES</button></div>
+</header>
+
+<div class="paid" id="paid"><b data-t="paidT">Paid ✅</b><span data-t="paidP">Thank you! Your receipt is in your email.</span><br><a href="https://g.page/r/CcYj_M9XOUCDEBE/review" target="_blank" rel="noopener" data-t="paidR">Leave Franco 5★ on Google</a></div>
+
+<h1 data-t="h1">Welcome <em>aboard.</em></h1>
+<p class="sub" data-t="sub">You're riding with Franco. Tap what you need.</p>
+
+<a class="card wifi" id="wifi" href="#"><span class="go">→</span><span class="k">📶 Wi-Fi</span><h2 data-t="wT">Free Wi-Fi</h2><p data-t="wP">Tap, send the message, get the password.</p></a>
+
+<div class="card pay"><span class="k" data-t="pK">💳 Card · Apple Pay · Google Pay</span><h2 data-t="pT">Pay your ride</h2><p data-t="pP">Type the amount Franco told you. Receipt straight to your email.</p>
+  <div class="row"><a id="payUSD" href="https://buy.stripe.com/aFafZg43A0Ckb4ZaXqgIp1i" data-t="pU">Pay in USD</a><a class="alt" id="payMXN" href="https://buy.stripe.com/00w6oG0Ro5WEehb4z2gIp1j" data-t="pM">Pay in MXN</a></div>
+</div>
+
+<a class="card pass" href="/#ooo" id="passLink"><span class="go">→</span><img class="rings" src="/img/ooo-ink.webp" alt="The Pass"><h2 data-t="xT">Like this ride? Every ride.</h2><p data-t="xP">The Pass: unlimited private rides in Cancún, with your own SUV and Franco on WhatsApp.</p><span class="tag" data-t="xG">Airport drop-off included</span></a>
+
+<a class="card air" href="/#airport" id="airLink"><span class="go">→</span><span class="k" data-t="aK">✈ Flying out?</span><h2 data-t="aT">The last ride matters.</h2><div class="price">$49 <small data-t="aP">from · pay at pickup</small></div></a>
+
+<div class="more"><a href="/" data-t="mAll">See everything</a><a id="waLink" href="#" data-t="mWa">WhatsApp Franco</a></div>
+
+<p class="foot">I KNOW A GUY · Cancún · <a href="/privacidad.html" data-t="priv">Privacy</a></p>
+</div>
+<script>
+const WA='529934369007';
+const T={
+ h1:['Welcome <em>aboard.</em>','Bienvenido <em>a bordo.</em>'],
+ sub:["You're riding with Franco. Tap what you need.",'Vas con Franco. Toca lo que necesites.'],
+ wT:['Free Wi-Fi','Wi-Fi gratis'],
+ wP:['Tap, send the message, get the password.','Toca, manda el mensaje y te llega la clave.'],
+ pK:['💳 Card · Apple Pay · Google Pay','💳 Tarjeta · Apple Pay · Google Pay'],
+ pT:['Pay your ride','Paga tu viaje'],
+ pP:['Type the amount Franco told you. Receipt straight to your email.','Escribe el monto que te dijo Franco. El recibo llega a tu correo.'],
+ pU:['Pay in USD','Pagar en USD'],pM:['Pay in MXN','Pagar en MXN'],
+ xT:['Like this ride? Every ride.','¿Te gustó este viaje? Todos así.'],
+ xP:['The Pass: unlimited private rides in Cancún, with your own SUV and Franco on WhatsApp.','El Pass: viajes privados ilimitados en Cancún, tu propia camioneta y Franco en WhatsApp.'],
+ xG:['Airport drop-off included','Incluye el viaje al aeropuerto'],
+ aK:['✈ Flying out?','✈ ¿Ya te vas?'],
+ aT:['The last ride matters.','El último viaje importa.'],
+ aP:['from · pay at pickup','desde · pagas al subir'],
+ mAll:['See everything','Ver todo'],mWa:['WhatsApp Franco','WhatsApp a Franco'],
+ paidT:['Paid ✅','Pagado ✅'],
+ paidP:['Thank you! Your receipt is in your email.','¡Gracias! Tu recibo está en tu correo.'],
+ paidR:['Leave Franco 5★ on Google','Déjale 5★ a Franco en Google'],
+ priv:['Privacy','Privacidad']
+};
+/* Which flyer: ?f=pass (driver headrest) · ?f=airport (passenger headrest) · none = other */
+const F=(new URLSearchParams(location.search).get('f')||'').toLowerCase();
+const WIFI={
+ pass:["Hi Franco! Wi-Fi password please 📶","¡Hola Franco! ¿Me pasas la clave del Wi-Fi? 📶"],
+ airport:["Hi Franco! Can I get the Wi-Fi? 📶","¡Hola Franco! ¿Me das el Wi-Fi? 📶"],
+ '':["Hey Franco, Wi-Fi please 📶","Hola Franco, el Wi-Fi porfa 📶"]
+};
+let L='en';
+try{L=localStorage.getItem('ikag-lang')||((navigator.language||'').toLowerCase().startsWith('es')?'es':'en')}catch(e){}
+const wa=txt=>`https://wa.me/${WA}?text=${encodeURIComponent(txt)}`;
+function setLang(l){
+ L=l;const i=l==='es'?1:0;document.documentElement.lang=l;
+ document.querySelectorAll('[data-t]').forEach(e=>{const v=T[e.dataset.t];if(v)e.innerHTML=v[i]});
+ document.getElementById('lEN').classList.toggle('on',i===0);document.getElementById('lES').classList.toggle('on',i===1);
+ document.getElementById('wifi').href=wa((WIFI[F]||WIFI[''])[i]);
+ document.getElementById('waLink').href=wa(i?'Hola Franco 👋':'Hi Franco 👋');
+ document.title=i?'Bienvenido a bordo · I KNOW A GUY':'Welcome aboard · I KNOW A GUY';
+ try{localStorage.setItem('ikag-lang',l)}catch(e){}
+}
+document.getElementById('lEN').onclick=()=>setLang('en');
+document.getElementById('lES').onclick=()=>setLang('es');
+if(new URLSearchParams(location.search).get('paid'))document.getElementById('paid').classList.add('on');
+setLang(L);
+/* Analytics only if the visitor already accepted cookies on the main site */
+try{if(localStorage.getItem('ikag-ck')==='y'){const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-4CRHEK1XN7';document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','G-4CRHEK1XN7',{anonymize_ip:true,flyer:F||'none'});
+ document.addEventListener('click',e=>{const a=e.target.closest('a[id]');if(a)gtag('event','ride_tap',{button:a.id,flyer:F||'none'})});}}catch(e){}
+</script>
+</body>
+</html>
