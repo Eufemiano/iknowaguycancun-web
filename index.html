@@ -977,7 +977,9 @@ let fxBusy=false;new MutationObserver(()=>{if(fxBusy)return;fxBusy=true;fxText(d
 function setCur(c){CUR=c;$('cUSD').setAttribute('aria-pressed',c==='USD');$('cMXN').setAttribute('aria-pressed',c==='MXN');try{localStorage.setItem('ikag-cur',c)}catch(e){}setLang(L);fxStatic();fxText(document.body)}
 $('cUSD').onclick=()=>setCur('USD');$('cMXN').onclick=()=>setCur('MXN');
 $('lEN').onclick=()=>setLang('en');$('lES').onclick=()=>setLang('es');
-$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;S.tour=b.dataset.id;S.opt=0;S.time='';S.paid=0;S.kids=Math.min(S.kids,S.g);renderTour();requestAnimationFrame(()=>$('tPanel').scrollIntoView({behavior:'smooth',block:'start'}))});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;S.tour=b.dataset.id;S.opt=0;S.time='';S.paid=0;S.kids=Math.min(S.kids,S.g);renderTour();requestAnimationFrame(()=>goTo($('tPanel')))});
+function goTo(el){const n=document.querySelector('nav'),h=n?n.getBoundingClientRect().height:0;window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+window.scrollY-h-12),behavior:'smooth'})}
+$('tBack').addEventListener('click',e=>{e.preventDefault();goTo($('chips'))});
 document.addEventListener('click',e=>{
   const st=e.target.closest('[data-s]');
   if(st){e.preventDefault();const k=st.dataset.s,d=+st.dataset.d;const lim={g:[1,12],kids:[0,S.g-1],skis:[1,3],guests:[1,cur().yacht&&/^Agavero/.test(S.boat||'')?17:20],tees:[0,10],caps:[0,10],combos:[0,10]}[k];S[k]=Math.max(lim[0],Math.min(lim[1],S[k]+d));if(k==='g')S.kids=Math.min(S.kids,Math.max(0,S.g-1));document.querySelectorAll('[id^=o_]').forEach(o=>o.textContent=S[o.id.slice(2)]);renderSum();return}
