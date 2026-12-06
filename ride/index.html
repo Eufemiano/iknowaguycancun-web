@@ -46,6 +46,12 @@ h1 em{font-style:normal;color:var(--red)}
 .air{background:#fff;border:2px solid #101010}
 .air .price{font:400 30px/1 Anton,sans-serif;margin-top:8px}
 .air .price small{font:600 13px Montserrat,sans-serif;color:var(--red);text-transform:uppercase;letter-spacing:.06em;margin-left:6px}
+.tours{color:#fff;background:#101010 url(/img/ch-pyramid.webp) center/cover;min-height:290px;display:flex;flex-direction:column;justify-content:flex-end}
+.tours::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.35) 35%,rgba(0,0,0,.88) 100%)}
+.tours>*{position:relative}
+.tours .go{position:absolute}
+.tours .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tours .chips span{background:rgba(255,251,234,.92);color:#101010;border-radius:999px;padding:4px 10px;font-weight:700;font-size:12px}
 .more{display:flex;gap:10px;margin-top:18px}
 .more a{flex:1;text-align:center;border:2px solid #101010;border-radius:999px;padding:12px 8px;font-weight:700;color:#101010;text-decoration:none;font-size:14px}
 .foot{margin-top:22px;text-align:center;font-size:13px;color:var(--mute)}
@@ -66,13 +72,15 @@ h1 em{font-style:normal;color:var(--red)}
 
 <a class="card wifi" id="wifi" href="#"><span class="go">→</span><span class="k">📶 Wi-Fi</span><h2 data-t="wT">Free Wi-Fi</h2><p data-t="wP">Tap, send the message, get the password.</p></a>
 
-<div class="card pay"><span class="k" data-t="pK">💳 Card · Apple Pay · Google Pay</span><h2 data-t="pT">Pay your ride</h2><p data-t="pP">Type the amount Franco told you. Receipt straight to your email.</p>
+<div class="card pay"><span class="k" data-t="pK">💳 Card · Apple Pay · Google Pay</span><h2 data-t="pT">Pay your ride or tip</h2><p data-t="pP">Type the amount: your ride, a tip, or both. Receipt straight to your email.</p>
   <div class="row"><a id="payUSD" href="https://buy.stripe.com/aFafZg43A0Ckb4ZaXqgIp1i" data-t="pU">Pay in USD</a><a class="alt" id="payMXN" href="https://buy.stripe.com/00w6oG0Ro5WEehb4z2gIp1j" data-t="pM">Pay in MXN</a></div>
 </div>
 
 <a class="card pass" href="/#ooo" id="passLink"><span class="go">→</span><img class="rings" src="/img/ooo-ink.webp" alt="The Pass"><h2 data-t="xT">Like this ride? Every ride.</h2><p data-t="xP">The Pass: unlimited private rides in Cancún, with your own SUV and Franco on WhatsApp.</p><span class="tag" data-t="xG">Airport drop-off included</span></a>
 
 <a class="card air" href="/#airport" id="airLink"><span class="go">→</span><span class="k" data-t="aK">✈ Flying out?</span><h2 data-t="aT">The last ride matters.</h2><div class="price">$49 <small data-t="aP">from · pay at pickup</small></div></a>
+
+<a class="card tours" href="/#quote" id="toursLink"><span class="go">→</span><span class="k" data-t="tK">🌴 Tours & experiences</span><h2 data-t="tT">You haven't seen Cancún yet.</h2><p data-t="tP">Private tours from $126. Your own SUV, your guy on WhatsApp.</p><div class="chips"><span>Chichén Itzá</span><span>Tulum</span><span>Las Coloradas</span><span data-t="tY">Yachts</span><span>Jet ski</span><span data-t="tH">Helicopter</span><span>Cozumel</span></div></a>
 
 <div class="more"><a href="/" data-t="mAll">See everything</a><a id="waLink" href="#" data-t="mWa">WhatsApp Franco</a></div>
 
@@ -86,8 +94,12 @@ const T={
  wT:['Free Wi-Fi','Wi-Fi gratis'],
  wP:['Tap, send the message, get the password.','Toca, manda el mensaje y te llega la clave.'],
  pK:['💳 Card · Apple Pay · Google Pay','💳 Tarjeta · Apple Pay · Google Pay'],
- pT:['Pay your ride','Paga tu viaje'],
- pP:['Type the amount Franco told you. Receipt straight to your email.','Escribe el monto que te dijo Franco. El recibo llega a tu correo.'],
+ pT:['Pay your ride or tip','Paga tu viaje o deja propina'],
+ pP:['Type the amount: your ride, a tip, or both. Receipt straight to your email.','Escribe el monto: tu viaje, una propina o ambos. El recibo llega a tu correo.'],
+ tK:['🌴 Tours & experiences','🌴 Tours y experiencias'],
+ tT:["You haven't seen Cancún yet.",'Todavía no conoces Cancún.'],
+ tP:['Private tours from $126. Your own SUV, your guy on WhatsApp.','Tours privados desde $126. Tu propia camioneta y Franco en WhatsApp.'],
+ tY:['Yachts','Yates'],tH:['Helicopter','Helicóptero'],
  pU:['Pay in USD','Pagar en USD'],pM:['Pay in MXN','Pagar en MXN'],
  xT:['Like this ride? Every ride.','¿Te gustó este viaje? Todos así.'],
  xP:['The Pass: unlimited private rides in Cancún, with your own SUV and Franco on WhatsApp.','El Pass: viajes privados ilimitados en Cancún, tu propia camioneta y Franco en WhatsApp.'],
@@ -104,9 +116,9 @@ const T={
 /* Which flyer: ?f=pass (driver headrest) · ?f=airport (passenger headrest) · none = other */
 const F=(new URLSearchParams(location.search).get('f')||'').toLowerCase();
 const WIFI={
- pass:["Hi Franco! Wi-Fi password please 📶","¡Hola Franco! ¿Me pasas la clave del Wi-Fi? 📶"],
- airport:["Hi Franco! Can I get the Wi-Fi? 📶","¡Hola Franco! ¿Me das el Wi-Fi? 📶"],
- '':["Hey Franco, Wi-Fi please 📶","Hola Franco, el Wi-Fi porfa 📶"]
+ pass:"Hi Franco! Wi-Fi password please 📶\n¡Hola Franco! ¿Me pasas la clave del Wi-Fi?",
+ airport:"Hi Franco! Can I get the Wi-Fi? 📶\n¡Hola Franco! ¿Me das el Wi-Fi?",
+ '':"Hey Franco, Wi-Fi please 📶\nHola Franco, el Wi-Fi porfa"
 };
 let L='en';
 try{L=localStorage.getItem('ikag-lang')||((navigator.language||'').toLowerCase().startsWith('es')?'es':'en')}catch(e){}
@@ -115,8 +127,8 @@ function setLang(l){
  L=l;const i=l==='es'?1:0;document.documentElement.lang=l;
  document.querySelectorAll('[data-t]').forEach(e=>{const v=T[e.dataset.t];if(v)e.innerHTML=v[i]});
  document.getElementById('lEN').classList.toggle('on',i===0);document.getElementById('lES').classList.toggle('on',i===1);
- document.getElementById('wifi').href=wa((WIFI[F]||WIFI[''])[i]);
- document.getElementById('waLink').href=wa(i?'Hola Franco 👋':'Hi Franco 👋');
+ document.getElementById('wifi').href=wa(WIFI[F]||WIFI['']);
+ document.getElementById('waLink').href=wa('Hi Franco! 👋 / ¡Hola Franco!');
  document.title=i?'Bienvenido a bordo · I KNOW A GUY':'Welcome aboard · I KNOW A GUY';
  try{localStorage.setItem('ikag-lang',l)}catch(e){}
 }
