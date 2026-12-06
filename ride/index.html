@@ -113,11 +113,12 @@ const T={
  paidR:['Leave Franco 5★ on Google','Déjale 5★ a Franco en Google'],
  priv:['Privacy','Privacidad']
 };
-/* Which flyer: ?f=pass (driver headrest) · ?f=airport (passenger headrest) · none = other */
+/* Which flyer: ?f=pass (driver headrest) · ?f=airport (passenger headrest) · ?f=front (windshield) · none = other */
 const F=(new URLSearchParams(location.search).get('f')||'').toLowerCase();
 const WIFI={
  pass:"Hi Franco! Wi-Fi password please 📶\n¡Hola Franco! ¿Me pasas la clave del Wi-Fi?",
  airport:"Hi Franco! Can I get the Wi-Fi? 📶\n¡Hola Franco! ¿Me das el Wi-Fi?",
+ front:"Hi Franco! Wi-Fi please 📶\n¡Hola Franco! ¿Y el Wi-Fi?",
  '':"Hey Franco, Wi-Fi please 📶\nHola Franco, el Wi-Fi porfa"
 };
 let L='en';
