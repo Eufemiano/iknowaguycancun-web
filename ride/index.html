@@ -145,6 +145,27 @@ a{color:inherit}
 @media (max-width:359px){.dock{padding:8px 6px 8px;gap:2px;max-width:calc(100vw - 12px)}.dock button{width:62px;font-size:10.5px}.dock .ic{width:46px;height:46px;border-radius:15px}.dock .ic svg{width:23px;height:23px}.dock .cur{font-size:28px}.gbtn{font-size:15px;padding:16px 14px;gap:10px}.socials{gap:6px}.socials a{font-size:10.5px;padding:12px 2px}.socials svg{width:23px;height:23px}}
 @media (max-height:700px){.hsub{font-size:16px}.slog{font-size:13px;margin-top:12px}.corners{padding-top:16px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.card3{transform:none;opacity:1}html{scroll-behavior:auto}}
+/* --- tag secrets + sounds --- */
+#tag{pointer-events:auto!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#tag .card{transition:transform .5s cubic-bezier(.2,.9,.3,1.3)}
+#tag.flip .card{transform:rotateY(360deg) scale(1.12)}
+#tagHint{display:inline-block;margin:0 0 14px;padding:7px 12px;border-radius:999px;background:var(--ink);color:var(--bg);font:700 13px/1 Montserrat,sans-serif;letter-spacing:.02em;animation:hintWig 2.6s ease-in-out infinite;transform-origin:20% 50%}
+@keyframes hintWig{0%,82%,100%{transform:rotate(0)}86%{transform:rotate(-4deg)}90%{transform:rotate(4deg)}94%{transform:rotate(-2deg)}}
+#secret{position:absolute;left:18px;right:18px;z-index:5;background:var(--ink);color:var(--bg);border-radius:16px;padding:14px 16px 15px;font:600 16px/1.38 Montserrat,sans-serif;box-shadow:0 18px 34px -16px rgba(16,16,16,.7);opacity:0;transform:translateY(8px) scale(.98);pointer-events:none;transition:opacity .25s,transform .25s}
+#secret.on{opacity:1;transform:none;pointer-events:auto}
+#secret b{color:var(--yl);font-weight:700}
+#secret small{display:block;margin-bottom:4px;color:var(--red);font:400 11px/1.2 'Krona One',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+#secret a{display:inline-block;margin-top:10px;background:var(--yl);color:var(--ink);padding:9px 14px;border-radius:999px;font-weight:700;text-decoration:none}
+#sndBtn{min-width:38px;min-height:38px;margin-right:8px;border:2px solid var(--ink);border-radius:999px;background:transparent;color:var(--ink);font-size:16px;line-height:1;cursor:pointer}
+@media(prefers-reduced-motion:reduce){#tagHint{animation:none}#tag .card{transition:none}}
+
+#mirCue{position:absolute;left:50%;bottom:6px;width:44px;height:84px;transform:translateX(-50%);z-index:3;cursor:pointer;overflow:hidden;transition:opacity .35s;-webkit-tap-highlight-color:transparent;-webkit-mask:linear-gradient(to bottom,transparent,#000 15%,#000 82%,transparent);mask:linear-gradient(to bottom,transparent,#000 15%,#000 82%,transparent)}
+#mirCue.gone{opacity:0;pointer-events:none!important}
+#mirCue .road{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;border-radius:2px;background:repeating-linear-gradient(to bottom,var(--red) 0 8px,transparent 8px 15px);background-size:3px 15px;animation:roadGo .5s linear infinite}
+@keyframes roadGo{to{background-position:0 15px}}
+#mirCue .car{position:absolute;left:50%;top:0;animation:carGo 2.4s cubic-bezier(.45,0,.6,1) infinite}
+@keyframes carGo{0%{transform:translate(-50%,-44px)}100%{transform:translate(-50%,88px)}}
+#sndBtn{display:none!important}
 </style>
 </head>
 <body>
@@ -342,21 +363,22 @@ function fitAll(){fitHead();document.querySelectorAll('.fit').forEach(fitWord);}
    and at the left end the next phrase starts. Same rhythm every time. ---------- */
 const hero=$('hero'),tag=$('tag'),rope=$('ropeL');
 let W=0,ax=0,ay=-8,len=0,A=0,t0=0,lastSide=-1;
-const PER=3.6; // seconds per pass
+const PER=2.0; // seconds per pass
 function size(){W=hero.clientWidth;const H=innerHeight;ax=W/2;len=Math.max(100,Math.min(H*0.24,220));hero.style.setProperty('--tagzone',(len+118)+'px');
  A=Math.min(0.95,Math.asin(Math.min(.95,(W/2-72)/len)));}
 function commit(){}
 function place(th,om){const x=ax+len*Math.sin(th),y=ay+len*Math.cos(th);
  rope.setAttribute('x1',ax);rope.setAttribute('y1',ay);rope.setAttribute('x2',x);rope.setAttribute('y2',y);
  tag.style.transform=`translate(${x}px,${y}px) rotate(${-th*0.55}rad) rotateY(${om*28}deg)`;return x}
+function pass(){renderHead($('hA'),idx);renderHead($('hB'),idx+1);}
 function frame(now){const t=Math.max(0,(now-t0)/1000);const ph=Math.PI*t/PER;
- const th=-A*Math.cos(ph),om=A*Math.sin(ph);const x=place(th,om);
- const side=om>0?1:-1;
- if(lastSide===-1&&side===1){idx++;renderHead($('hA'),idx);} // left end reached: next phrase
- lastSide=side;
- const u=(Math.sin(th)/Math.sin(A)+1)/2;                       // 0 at the left end, 1 at the right end
- const f=Math.max(0,Math.min(1,(u-0.06)/0.74));                 // fully covered near the left, fully open near the right
- $('hA').style.clipPath=`inset(-10% ${((1-f)*100).toFixed(2)}% -10% 0)`;
+ const th=-A*Math.cos(ph),om=A*Math.sin(ph);place(th,om);
+ const side=om>=0?1:-1;
+ if(side!==lastSide){if(lastSide!==0)idx++;pass();lastSide=side;}   // each pass: old phrase out, next phrase in
+ const u=Math.max(0,Math.min(1,(Math.sin(th)/Math.sin(A)+1)/2));   // 0 at the left end, 1 at the right end
+ const p=(u*100).toFixed(2),q=((1-u)*100).toFixed(2);
+ if(side>0){$('hB').style.clipPath=`inset(-10% ${q}% -10% 0)`;$('hA').style.clipPath=`inset(-10% 0 -10% ${p}%)`;}
+ else{$('hB').style.clipPath=`inset(-10% 0 -10% ${p}%)`;$('hA').style.clipPath=`inset(-10% ${q}% -10% 0)`;}
  requestAnimationFrame(frame);}
 
 /* ---------- cards flip in when they reach the screen ---------- */
@@ -401,5 +423,63 @@ Promise.race([FL,new Promise(r=>setTimeout(r,2500))]).then(init);
 addEventListener('scroll',()=>document.querySelector('.top').classList.toggle('solid',scrollY>innerHeight*0.6),{passive:true});
 })();
 </script>
-</body>
+<script>(function(){
+const WA='529934369007';const $=id=>document.getElementById(id);
+const es=()=>document.documentElement.lang==='es';
+const SEC=[
+ ["Okay… you asked for it 😏","Bueno… tú lo pediste 😏","Don't swim in the lagoon. <b>Crocodiles live there.</b> 🐊","No te metas a nadar a la laguna Nichupté: <b>hay cocodrilos.</b> 🐊"],
+ ["Local secret #2","Secreto local #2","Best local tacos in town: <b>Tacos Tola.</b> 🌮 Trust me.","Los mejores tacos locales: <b>Tacos Tola.</b> 🌮 Créeme."],
+ ["Local secret #3","Secreto local #3","Best sunset: <b>the rooftop at Canopy by Hilton, Plaza La Isla.</b> 🌅","El mejor atardecer: <b>el rooftop del Canopy by Hilton, en Plaza La Isla.</b> 🌅"],
+ ["Local secret #4","Secreto local #4","The real magic is underground: <b>the cenotes.</b> 💧 Want my favorite? Ask me.","La verdadera magia está bajo tierra: <b>los cenotes.</b> 💧 ¿Quieres saber mi favorito? Pregúntame."],
+ ["Local secret #5","Secreto local #5","<b>Wi-Fi is free in this car.</b> 📶 Just ask.","<b>El Wi-Fi en esta camioneta es gratis.</b> 📶 Solo pídelo."],
+ ["That's all for now","Hasta aquí","That's all I'll say here. <b>Want more? Text Franco.</b> 😎","Hasta aquí te cuento. <b>¿Quieres más? Escríbele a Franco.</b> 😎"]
+];
+/* ---- UI ---- */
+const tag=$('tag'),hbox=document.querySelector('#hero .hbox'),hl=$('hl'),hsub=document.querySelector('#hero .hsub');
+const hint=document.createElement('div');hint.id='tagHint';hbox.insertBefore(hint,hl);
+const card=document.createElement('div');card.id='secret';card.setAttribute('role','status');hbox.appendChild(card);
+tag.removeAttribute('aria-hidden');tag.setAttribute('role','button');tag.setAttribute('tabindex','0');
+let si=0,hideT=0;
+function txtHint(){hint.textContent=es()?'No toques el llavero. 🤫':"Don't tap the tag. 🤫";tag.setAttribute('aria-label',es()?'Llavero: toca para un secreto':'Tag: tap for a secret')}
+txtHint();new MutationObserver(txtHint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+function showSecret(){const s=SEC[si%SEC.length],E=es()?1:0;const k=si%SEC.length,last=k===SEC.length-1,ce=k===3;
+ card.innerHTML=`<small>${s[E]}</small>${s[2+E]}`+(ce?`<br><a href="https://wa.me/${WA}?text=${encodeURIComponent(E?'¡Hola Franco! ¿Cuál es tu cenote favorito? 🤫':'Hi Franco! Which cenote is your favorite? 🤫')}" target="_blank" rel="noopener" data-ev="secret_cenote_wa">${E?'Pregúntale a Franco':'Ask Franco'}</a>`:'')+(last?`<br><a href="https://wa.me/${WA}?text=${encodeURIComponent(E?'¡Hola Franco! Cuéntame más secretos 🤫':'Hi Franco! Tell me more secrets 🤫')}" target="_blank" rel="noopener" data-ev="secret_wa">${E?'Escríbele a Franco':'Text Franco'}</a>`:'');
+ card.style.top=(hsub?hsub.offsetTop:hl.offsetTop+hl.offsetHeight+40)+'px';card.classList.add('on');
+ clearTimeout(hideT);hideT=setTimeout(()=>card.classList.remove('on'),(last||ce)?7000:4000);si++;
+ hint.style.visibility='hidden';}
+function tapTag(e){e&&e.preventDefault();unlock();play('whoosh');tag.classList.remove('flip');void tag.offsetWidth;tag.classList.add('flip');setTimeout(()=>tag.classList.remove('flip'),520);showSecret();
+ try{window.gtag&&gtag('event','tag_secret',{n:si})}catch(_){}}
+tag.addEventListener('click',tapTag);tag.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')tapTag(e)});
+/* ---- sound ---- */
+let AC=null,on=true;
+
+
+
+
+function unlock(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(_){return}}if(AC.state==='suspended')AC.resume()}
+document.addEventListener('pointerdown',unlock,{once:true,capture:true});
+function env(g,t,a,d,v){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
+function osc(type,f,t,a,d,v,f2){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+a+d);env(g,t,a,d,v);o.connect(g).connect(master);o.start(t);o.stop(t+a+d+.05)}
+function noise(t,d,v,fr,q,f2){const n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=Math.random()*2-1;
+ const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;bp.type='bandpass';bp.frequency.setValueAtTime(fr,t);if(f2)bp.frequency.exponentialRampToValueAtTime(f2,t+d);bp.Q.value=q;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+d*.45);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(bp).connect(g).connect(master);s.start(t);s.stop(t+d+.02)}
+let master=null,tk=0;
+function play(k){if(!on)return;unlock();if(!AC)return;if(!master){master=AC.createGain();master.gain.value=.55;master.connect(AC.destination)}const t=AC.currentTime+.01;
+ switch(k){
+ case'whoosh':noise(t,.45,.35,500,.8,2600);break;
+ case'pop':osc('sine',420,t,.002,.09,.5,900);break;
+ case'cash':noise(t,.05,.5,900,1.2);osc('square',140,t,.001,.06,.18);noise(t+.07,.04,.35,2200,2);[0,.16].forEach((d,j)=>{const v=j?.17:.24;[[1760,1],[4850,.45],[9500,.18],[2650,.3]].forEach(([f,m])=>osc('sine',f,t+.13+d,.001,j?.9:.55,v*m))});for(let i=0;i<5;i++)noise(t+.18+i*.06+Math.random()*.03,.03,.09,6000+Math.random()*2000,3);break;}
+}
+/* button sounds */
+const MAP={dock_whatsapp:'pop',number_wa:'pop',book_wa:'pop',airport_wa:'pop',secret_wa:'pop',secret_cenote_wa:'pop',dock_pay:'cash',pay_usd:'cash',pay_mxn:'cash'};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-ev]');if(!el)return;const k=MAP[el.dataset.ev];if(k)play(k)},true);
+
+/* scroll cue: mirror phrase + moving road line */
+(function(){const hero=document.getElementById('hero');if(!hero)return;
+const c=document.createElement('div');c.id='mirCue';
+c.innerHTML='<i class="road"></i><svg class="car" width="24" height="42" viewBox="0 0 26 46"><rect x="1" y="2" width="24" height="42" rx="7" fill="#111"/><rect x="4" y="30" width="18" height="9" rx="2" fill="#3a3a3a"/><rect x="4" y="9" width="18" height="7" rx="2" fill="#3a3a3a"/><rect x="5" y="18" width="16" height="10" rx="2" fill="#1d1d1d"/><circle cx="13" cy="23" r="2.6" fill="#E0242B"/><rect x="3" y="42" width="5" height="2" rx="1" fill="#E0242B"/><rect x="18" y="42" width="5" height="2" rx="1" fill="#E0242B"/><rect x="3" y="2" width="5" height="2" rx="1" fill="#F6D33C"/><rect x="18" y="2" width="5" height="2" rx="1" fill="#F6D33C"/></svg>';c.setAttribute('role','button');c.setAttribute('aria-label','Scroll down');
+hero.appendChild(c);c.style.pointerEvents='auto';c.addEventListener('click',()=>{const o=document.getElementById('offers');o&&o.scrollIntoView({behavior:'smooth'})});
+const chk=()=>c.classList.toggle('gone',scrollY>40);addEventListener('scroll',chk,{passive:true});chk();})();
+})();
+</script></body>
 </html>
