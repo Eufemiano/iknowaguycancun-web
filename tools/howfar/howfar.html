@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Anton;src:url(file:///usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf)}
+@font-face{font-family:InterB;src:url(file:///usr/share/fonts/opentype/inter/Inter-Bold.otf)}
+@font-face{font-family:InterX;src:url(file:///usr/share/fonts/opentype/inter/Inter-ExtraBold.otf)}
+html,body{margin:0;background:#111}
+canvas{display:block}
+</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// ============ "HOW FAR IS ...?" generator — I KNOW A GUY ============
+// CFG is injected by render.js (window.CFG). Everything is a pure function of time t.
+const C = document.getElementById('c'), X = C.getContext('2d');
+const W = 1080, H = 1920;
+const CREAM = '#F3EBDD', INK = '#111111', RED = '#D7261E', YEL = '#F5C400';
+const LAT0 = 20.9, KX = 111.32 * Math.cos(LAT0 * Math.PI / 180), KY = 110.57;
+const P = ([lon, lat]) => [(lon + 87.5) * KX, -(lat - LAT0) * KY]; // km world coords
+
+// ---- geography (approximate, hand-traced) ----
+const MAINLAND = [[-90.40,20.86],[-90.03,21.17],[-89.66,21.28],[-89.27,21.34],[-88.89,21.39],[-88.50,21.47],[-88.23,21.57],[-88.16,21.60],[-87.99,21.61],[-87.68,21.52],[-87.45,21.46],[-87.33,21.43],[-87.20,21.52],[-87.07,21.60],[-86.95,21.50],[-86.80,21.38],[-86.79,21.24],[-86.82,21.17],[-86.76,21.14],[-86.75,21.09],[-86.76,21.05],[-86.79,21.02],[-86.84,20.93],[-86.87,20.85],[-86.97,20.73],[-87.07,20.63],[-87.15,20.56],[-87.23,20.50],[-87.31,20.40],[-87.40,20.30],[-87.46,20.21],[-87.47,20.00],[-87.48,19.80],[-87.45,19.55],[-87.55,19.30],[-87.62,19.10],[-87.71,18.71],[-87.83,18.27],[-88.05,18.45],[-88.30,18.50],[-88.60,18.00],[-89.5,17.6],[-91.6,17.6],[-91.8,18.65],[-91.2,18.9],[-90.53,19.85],[-90.45,20.40]];
+const ISLANDS = [
+  [[-86.94,20.60],[-86.80,20.55],[-86.73,20.43],[-86.75,20.30],[-86.98,20.26],[-87.03,20.36],[-87.00,20.50]], // Cozumel
+  [[-86.745,21.265],[-86.715,21.25],[-86.705,21.205],[-86.73,21.205]],                                  // Isla Mujeres
+  [[-87.40,21.56],[-87.10,21.625],[-87.08,21.605],[-87.38,21.535]]                                       // Holbox
+].map(p => p.map(P));
+const LAND = MAINLAND.map(P);
+
+let ROUTE, CUM, LEN;
+function setupRoute() {
+  ROUTE = CFG.route.map(P);
+  // densify for smooth motion
+  const d = []; for (let i = 0; i < ROUTE.length - 1; i++) { const [a, b] = [ROUTE[i], ROUTE[i + 1]];
+    for (let k = 0; k < 12; k++) d.push([a[0] + (b[0] - a[0]) * k / 12, a[1] + (b[1] - a[1]) * k / 12]); }
+  d.push(ROUTE[ROUTE.length - 1]); ROUTE = d;
+  CUM = [0]; for (let i = 1; i < ROUTE.length; i++) CUM.push(CUM[i - 1] + Math.hypot(ROUTE[i][0] - ROUTE[i - 1][0], ROUTE[i][1] - ROUTE[i - 1][1]));
+  LEN = CUM[CUM.length - 1];
+}
+function at(dist) { dist = Math.max(0, Math.min(LEN, dist)); let i = 1; while (i < CUM.length - 1 && CUM[i] < dist) i++;
+  const f = (dist - CUM[i - 1]) / (CUM[i] - CUM[i - 1] || 1); const a = ROUTE[i - 1], b = ROUTE[i];
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; }
+function heading(dist) { const a = at(dist - 12), b = at(dist + 12); return Math.atan2(b[1] - a[1], b[0] - a[0]); }
+
+// ---- easing ----
+const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = v => { v = cl(v); return v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2; };
+const eOut = v => 1 - Math.pow(1 - cl(v), 3);
+const back = v => { v = cl(v); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(v - 1, 3) + c1 * Math.pow(v - 1, 2); };
+const lerp = (a, b, t) => a + (b - a) * t;
+const angLerp = (a, b, t) => { let d = ((b - a + Math.PI * 3) % (Math.PI * 2)) - Math.PI; return a + d * t; };
+
+// ---- camera ----
+let cam = { x: 0, y: 0, s: 1, r: 0 }; const SCX = 540, SCY = 1050;
+const toS = ([x, y]) => { const dx = (x - cam.x) * cam.s, dy = (y - cam.y) * cam.s, c = Math.cos(cam.r), s = Math.sin(cam.r);
+  return [SCX + dx * c - dy * s, SCY + dx * s + dy * c]; };
+function poly(pts, close = true) { X.beginPath(); pts.forEach((p, i) => { const q = toS(p); i ? X.lineTo(q[0], q[1]) : X.moveTo(q[0], q[1]); }); if (close) X.closePath(); }
+
+function bboxCam(pts, pad) { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; pts.forEach(([x, y]) => { a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); d = Math.max(d, y); });
+  return { x: (a + b) / 2, y: (c + d) / 2, s: Math.min((W - 2 * pad) / (b - a || 1), (H * 0.52) / (d - c || 1)), r: 0 }; }
+
+// ---- map scene ----
+function drawMap(t) {
+  const M = CFG.map; // timings within map scene (s)
+  const wide = bboxCam([P(CFG.route[0]), P(CFG.route[CFG.route.length - 1]), ...(CFG.wideExtra || []).map(P)], 230);
+  const tDrive0 = M.zoomIn, tDrive1 = M.drive, tEnd = M.total;
+  const prog = ease((t - tDrive0) / (tDrive1 - tDrive0));
+  const dist = prog * LEN;
+  const car = at(dist);
+  const follow = { x: car[0], y: car[1] - 0, s: M.followScale, r: -Math.PI / 2 - heading(Math.min(dist, LEN - 13)) };
+  // look-ahead: keep car in lower third
+  const ahead = 230 / M.followScale; const hd = heading(Math.min(dist, LEN - 13));
+  follow.x += Math.cos(hd) * ahead * 0.55; follow.y += Math.sin(hd) * ahead * 0.55;
+  const fin = bboxCam(ROUTE, 170);
+  let z;
+  if (t < 0.55) z = wide;
+  else if (t < tDrive0) { const k = ease((t - 0.55) / (tDrive0 - 0.55)); z = mix(wide, followAt(0), k); }
+  else if (t < tDrive1) z = follow;
+  else { const k = ease((t - tDrive1) / 1.1); z = mix(followAt(LEN), fin, k); }
+  function followAt(dd) { const c = at(dd), h = heading(Math.min(Math.max(dd, 13), LEN - 13));
+    return { x: c[0] + Math.cos(h) * ahead * 0.55, y: c[1] + Math.sin(h) * ahead * 0.55, s: M.followScale, r: -Math.PI / 2 - h }; }
+  function mix(a, b, k) { return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), s: Math.exp(lerp(Math.log(a.s), Math.log(b.s), k)), r: angLerp(a.r, b.r, k) }; }
+  cam = z;
+
+  // sea + subtle grid
+  X.fillStyle = '#0b0b0b'; X.fillRect(0, 0, W, H);
+  X.save(); X.strokeStyle = 'rgba(243,235,221,0.035)'; X.lineWidth = 1;
+  for (let gx = -400; gx <= 400; gx += 20) { poly([[gx, -400], [gx, 400]], false); X.stroke(); poly([[-400, gx], [400, gx]], false); X.stroke(); }
+  X.restore();
+  // land
+  X.fillStyle = '#1c1c1c'; poly(LAND); X.fill(); ISLANDS.forEach(i => { poly(i); X.fill(); });
+  X.strokeStyle = 'rgba(243,235,221,0.55)'; X.lineWidth = 2.2; poly(LAND); X.stroke(); ISLANDS.forEach(i => { poly(i); X.stroke(); });
+
+  // planned route (dashed, faint)
+  X.save(); X.setLineDash([10, 14]); X.strokeStyle = 'rgba(243,235,221,0.22)'; X.lineWidth = 3; poly(ROUTE, false); X.stroke(); X.restore();
+  // driven route with glow
+  const driven = []; for (let i = 0; i < ROUTE.length && CUM[i] <= dist; i++) driven.push(ROUTE[i]); driven.push(car);
+  if (driven.length > 1) {
+    X.save(); X.lineCap = 'round'; X.lineJoin = 'round';
+    X.shadowColor = RED; X.shadowBlur = 28; X.strokeStyle = 'rgba(215,38,30,0.55)'; X.lineWidth = 16; poly(driven, false); X.stroke();
+    X.shadowBlur = 0; X.strokeStyle = RED; X.lineWidth = 7; poly(driven, false); X.stroke(); X.restore();
+  }
+  // labels
+  const lab = (ll, text, big, alpha = 1) => { const q = toS(P(ll)); if (!big && q[1] < 430) return; X.save(); X.globalAlpha = alpha;
+    X.fillStyle = big ? CREAM : 'rgba(243,235,221,0.75)'; X.beginPath(); X.arc(q[0], q[1], big ? 7 : 5, 0, 7); X.fill();
+    X.font = (big ? '34px InterX' : '25px InterB'); X.letterSpacing = big ? '3px' : '4px';
+    X.shadowColor = '#000'; X.shadowBlur = 10; const T = text.toUpperCase(), tw = X.measureText(T).width;
+    const lx = (q[0] + 18 + tw > W - 40) ? q[0] - 18 - tw : q[0] + 18; X.fillText(T, lx, q[1] + (big ? 12 : 9)); X.restore(); };
+  const near = (ll) => { const q = toS(P(ll)); return [CFG.route[0], CFG.route[CFG.route.length - 1]].some(e => { const r = toS(P(e)); return Math.hypot(q[0] - r[0], q[1] - r[1]) < 90; }); };
+  CFG.context.forEach(c => { if (!near(c.ll)) lab(c.ll, c.name, false, 0.9); });
+  lab(CFG.route[0], CFG.fromName, true);
+  // destination pin pulse
+  const dq = toS(P(CFG.route[CFG.route.length - 1]));
+  const pulse = (t * 1.4) % 1;
+  X.save(); X.strokeStyle = YEL; X.globalAlpha = 1 - pulse; X.lineWidth = 4; X.beginPath(); X.arc(dq[0], dq[1], 12 + pulse * 46, 0, 7); X.stroke(); X.restore();
+  X.fillStyle = YEL; X.beginPath(); X.arc(dq[0], dq[1], 11, 0, 7); X.fill();
+  X.save(); X.font = '40px InterX'; X.letterSpacing = '3px'; X.fillStyle = YEL; X.shadowColor = '#000'; X.shadowBlur = 12;
+  const dn = CFG.toName.toUpperCase(); const dw = X.measureText(dn).width; X.fillText(dn, Math.max(60, Math.min(W - 60 - dw, dq[0] - dw / 2)), Math.max(470, dq[1] - 34)); X.restore();
+  // car
+  const cq = toS(car);
+  X.save(); X.fillStyle = RED; X.shadowColor = RED; X.shadowBlur = 30; X.beginPath(); X.arc(cq[0], cq[1], 17, 0, 7); X.fill();
+  X.shadowBlur = 0; X.fillStyle = CREAM; X.beginPath(); X.arc(cq[0], cq[1], 8, 0, 7); X.fill(); X.restore();
+
+  // vignette top/bottom so HUD reads
+  let g = X.createLinearGradient(0, 0, 0, 430); g.addColorStop(0, 'rgba(10,10,10,0.96)'); g.addColorStop(1, 'rgba(10,10,10,0)'); X.fillStyle = g; X.fillRect(0, 0, W, 430);
+  g = X.createLinearGradient(0, H - 380, 0, H); g.addColorStop(0, 'rgba(10,10,10,0)'); g.addColorStop(1, 'rgba(10,10,10,0.9)'); X.fillStyle = g; X.fillRect(0, H - 380, W, 380);
+
+  // HUD
+  const hudIn = eOut(t / 0.5);
+  X.save(); X.globalAlpha = hudIn; X.translate(0, (1 - hudIn) * -40);
+  const km = Math.round(prog * CFG.km);
+  const mins = Math.round(prog * CFG.minutes) + CFG.startMin; const hh = Math.floor(mins / 60), mm = mins % 60;
+  X.fillStyle = 'rgba(243,235,221,0.6)'; X.font = '24px InterB'; X.letterSpacing = '5px';
+  X.fillText('KM', 80, 118); X.textAlign = 'right'; X.fillText('YOUR TIME', W - 80, 118); X.textAlign = 'left';
+  X.fillStyle = CREAM; X.font = '150px Anton'; X.letterSpacing = '2px';
+  X.fillText(String(km).padStart(3, '0'), 76, 280);
+  X.textAlign = 'right'; X.fillText(`${hh}:${String(mm).padStart(2, '0')}`, W - 76, 280); X.textAlign = 'left';
+  X.fillStyle = RED; X.fillRect(80, 312, (W - 160) * Math.max(0.02, prog), 6); X.fillStyle = 'rgba(243,235,221,0.15)'; X.fillRect(80 + (W - 160) * Math.max(0.02, prog), 312, (W - 160) * (1 - Math.max(0.02, prog)), 6);
+  X.fillStyle = 'rgba(243,235,221,0.7)'; X.font = '24px InterB'; X.letterSpacing = '4px';
+  X.fillText(`${CFG.fromName} → ${CFG.toName} · PRIVATE SUV`.toUpperCase(), 80, 362);
+  X.textAlign = 'right'; X.fillText('AM', W - 80, 362); X.textAlign = 'left'; X.restore();
+
+  // final badge
+  if (t > tDrive1 + 0.35) { const k = back((t - tDrive1 - 0.35) / 0.5); const txt = CFG.badge;
+    X.save(); X.font = '92px Anton'; X.letterSpacing = '2px'; const tw = X.measureText(txt).width;
+    X.translate(W / 2, 1440); X.scale(k, k); X.rotate(-0.025);
+    X.fillStyle = YEL; X.fillRect(-tw / 2 - 40, -88, tw + 80, 124); X.fillStyle = INK; X.textAlign = 'center'; X.fillText(txt, 0, 4); X.restore(); }
+}
+
+// ---- photo card scene ----
+const IMGS = {};
+function drawCard(t, dur, img, head, sub) {
+  X.fillStyle = '#0f0f0f'; X.fillRect(0, 0, W, H);
+  // blurred photo backdrop
+  const im = IMGS[img]; const k = 1 + t / dur * 0.06;
+  X.save(); X.filter = 'blur(38px) brightness(0.45)'; const bs = H / im.height * 1.1;
+  X.drawImage(im, W / 2 - im.width * bs / 2, H / 2 - im.height * bs / 2, im.width * bs, im.height * bs); X.restore();
+  // card
+  const inK = eOut(t / 0.55), cw = 920, ch = 1150, cx = (W - cw) / 2, cy = 520 + (1 - inK) * 260;
+  X.save(); X.globalAlpha = inK; X.translate(W / 2, cy + ch / 2); X.rotate((1 - inK) * 0.06 - 0.012); X.translate(-W / 2, -(cy + ch / 2));
+  X.shadowColor = 'rgba(0,0,0,0.6)'; X.shadowBlur = 60; X.shadowOffsetY = 24; X.fillStyle = CREAM; X.fillRect(cx - 18, cy - 18, cw + 36, ch + 36);
+  X.shadowBlur = 0; X.shadowOffsetY = 0; X.beginPath(); X.rect(cx, cy, cw, ch); X.clip();
+  const s = Math.max(cw / im.width, ch / im.height) * k; const ox = (t / dur) * 30;
+  X.drawImage(im, cx + cw / 2 - im.width * s / 2 - ox, cy + ch / 2 - im.height * s / 2, im.width * s, im.height * s); X.restore();
+  // text (wipe in)
+  const tk = eOut((t - 0.25) / 0.45);
+  X.save(); X.beginPath(); X.rect(0, 0, 80 + 940 * tk, H); X.clip();
+  X.fillStyle = CREAM; X.font = '128px Anton'; X.letterSpacing = '1px'; head.forEach((ln, i) => X.fillText(ln, 80, 230 + i * 138)); X.restore();
+  const sk = eOut((t - 0.6) / 0.4);
+  if (sk > 0) { X.save(); X.globalAlpha = sk; X.font = '42px InterX'; const sw = X.measureText(sub).width; const sy = 230 + head.length * 138 - 70;
+    X.fillStyle = YEL; X.fillRect(80, sy, sw + 40, 70); X.fillStyle = INK; X.fillText(sub, 100, sy + 50); X.restore(); }
+}
+
+// ---- end card ----
+function drawEnd(t) {
+  X.fillStyle = INK; X.fillRect(0, 0, W, H); X.save(); X.translate(0, 260);
+  const a = eOut(t / 0.4), b = back((t - 0.25) / 0.5), c = eOut((t - 0.55) / 0.4);
+  X.save(); X.globalAlpha = a; X.textAlign = 'center'; X.fillStyle = CREAM; X.font = '120px Anton'; X.letterSpacing = '4px';
+  X.fillText('I KNOW A GUY', W / 2 - 20, 360); const w = X.measureText('I KNOW A GUY').width; X.fillStyle = RED; X.beginPath(); X.arc(W / 2 - 20 + w / 2 + 22, 345, 13, 0, 7); X.fill(); X.restore();
+  X.save(); X.globalAlpha = a; X.textAlign = 'center'; X.fillStyle = CREAM; X.font = '150px Anton'; X.fillText(CFG.endHead, W / 2, 600); X.restore();
+  X.save(); X.translate(W / 2, 760); X.scale(b, b); X.font = '96px Anton'; X.letterSpacing = '2px'; const tw = X.measureText(CFG.endBtn).width;
+  X.fillStyle = RED; X.fillRect(-tw / 2 - 50, -90, tw + 100, 130); X.fillStyle = CREAM; X.textAlign = 'center'; X.fillText(CFG.endBtn, 0, 10); X.restore();
+  X.save(); X.globalAlpha = c; X.textAlign = 'center'; X.fillStyle = CREAM; X.font = '46px InterX'; X.fillText('WhatsApp +52 993 436 9007', W / 2, 930);
+  X.fillStyle = 'rgba(243,235,221,0.7)'; X.font = '34px InterB'; X.fillText('— Franco, your guy in Cancún', W / 2, 1000); X.restore(); X.restore();
+}
+
+// ---- timeline ----
+function draw(t) {
+  const S = CFG.scenes; let t0 = 0;
+  for (const sc of S) { if (t < t0 + sc.dur || sc === S[S.length - 1]) { const lt = t - t0;
+      if (sc.type === 'map') drawMap(lt);
+      else if (sc.type === 'card') drawCard(lt, sc.dur, sc.img, sc.head, sc.sub);
+      else drawEnd(lt);
+      // short flash-wipe between scenes
+      if (lt < 0.12 && t0 > 0) { X.fillStyle = `rgba(243,235,221,${0.28 * (1 - lt / 0.12)})`; X.fillRect(0, 0, W, H); }
+      return; } t0 += sc.dur; }
+}
+window.init = async () => { setupRoute(); await document.fonts.load('100px Anton'); await document.fonts.load('40px InterB'); await document.fonts.load('40px InterX');
+  for (const sc of CFG.scenes) if (sc.img && !IMGS[sc.img]) { const im = new Image(); im.src = sc.img; await im.decode(); IMGS[sc.img] = im; } return true; };
+window.frame = t => { draw(t); return C.toDataURL('image/jpeg', 0.92); };
+</script></body></html>

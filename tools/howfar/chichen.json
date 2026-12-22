@@ -1,0 +1,128 @@
+{
+ "fromName": "Cancún",
+ "toName": "Chichén Itzá",
+ "km": 200,
+ "minutes": 150,
+ "startMin": 480,
+ "badge": "200 KM · ≈ 2.5 H",
+ "route": [
+  [
+   -86.85,
+   21.16
+  ],
+  [
+   -86.9,
+   21.13
+  ],
+  [
+   -87.05,
+   21.08
+  ],
+  [
+   -87.2,
+   20.99
+  ],
+  [
+   -87.45,
+   20.9
+  ],
+  [
+   -87.75,
+   20.8
+  ],
+  [
+   -88.0,
+   20.73
+  ],
+  [
+   -88.2,
+   20.69
+  ],
+  [
+   -88.4,
+   20.68
+  ],
+  [
+   -88.57,
+   20.68
+  ]
+ ],
+ "context": [
+  {
+   "name": "Valladolid",
+   "ll": [
+    -88.2,
+    20.69
+   ]
+  },
+  {
+   "name": "Leona Vicario",
+   "ll": [
+    -87.2,
+    20.99
+   ]
+  },
+  {
+   "name": "Tulum",
+   "ll": [
+    -87.46,
+    20.21
+   ]
+  },
+  {
+   "name": "Mérida",
+   "ll": [
+    -89.62,
+    20.97
+   ]
+  }
+ ],
+ "map": {
+  "zoomIn": 1.25,
+  "drive": 7.0,
+  "total": 8.6,
+  "followScale": 5.2
+ },
+ "scenes": [
+  {
+   "type": "map",
+   "dur": 8.6
+  },
+  {
+   "type": "card",
+   "dur": 2.6,
+   "img": "file:///home/claude/iknowaguycancun-web/img/ch-pyramid.webp",
+   "head": [
+    "YOU DON'T",
+    "DRIVE IT."
+   ],
+   "sub": "Private SUV. Just your group."
+  },
+  {
+   "type": "card",
+   "dur": 2.5,
+   "img": "file:///home/claude/iknowaguycancun-web/img/ch-cenote.webp",
+   "head": [
+    "CENOTE ON",
+    "THE WAY BACK?"
+   ],
+   "sub": "I know a spot."
+  },
+  {
+   "type": "end",
+   "dur": 2.6
+  }
+ ],
+ "endHead": "WANT THIS DAY?",
+ "endBtn": "COMMENT CHICHEN",
+ "wideExtra": [
+  [
+   -87.46,
+   20.21
+  ],
+  [
+   -88.9,
+   21.0
+  ]
+ ]
+}
