@@ -17,7 +17,7 @@ tag(d,70,1030,"Here's what still works tonight.",44,YL,BK);layers.append((h,0,2.
 # header + rows
 E0=14.6
 hd=N();d=ImageDraw.Draw(hd);tag(d,70,250,'CANCÚN · TONIGHT, DEC 24',38,CR,BK);layers.append((hd,2.6,E0))
-rows=[('BEACH?','NO.',RD,CR,'Waves forecast up to 4.5 m (15 ft).'),('BOATS?','ASK FIRST.',RD,CR,"Ports can close. Don't just show up."),('DINNER?','YES. EARLY.',YL,BK,'Message them first. Some close early.'),('RIDE BACK?','BOOK IT NOW.',YL,BK,'Before you leave the hotel.')]
+rows=[('BEACH?','NO.',RD,CR,'Waves forecast up to 15 feet.'),('BOATS?','ASK FIRST.',RD,CR,"Ports can close. Don't just show up."),('DINNER?','YES. EARLY.',YL,BK,'Message them first. Some close early.'),('RIDE BACK?','BOOK IT NOW.',YL,BK,'Before you leave the hotel.')]
 T=[2.7,5.4,8.1,10.8]
 for i,(q,v,bg,fg,s) in enumerate(rows):
     y=345+i*265;a=N();d=ImageDraw.Draw(a);d.text((70,y),q,font=F(A,108),fill=CR,anchor='lt');w=d.textlength(q,font=F(A,108));layers.append((a,T[i],E0))
