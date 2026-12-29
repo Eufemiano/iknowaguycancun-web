@@ -31,9 +31,7 @@ def boats(ss, dur):
     p.stdin.close(); p.wait(); return o
 def photo(f, dur):
     im = cv2.imread(f); hh, ww = im.shape[:2]; cw = hh*9/16
-    if '6235' in f:  # letreros de la plaza
-        for a,b,c,d in ((1380,565,1570,630),(1285,455,1400,515),(1560,640,1680,735)): im[b:d,a:c] = cv2.GaussianBlur(im[b:d,a:c],(0,0),7)
-    xs = (0.02*ww, 0.10*ww) if '6344' in f else (0.42*ww, 0.52*ww)
+    xs = (0.02*ww, 0.10*ww) if '6344' in f else (0.22*ww, 0.29*ww)  # sin los letreros de la plaza
     o = TMP+'/'+os.path.basename(f)+'.mp4'; n = round((dur+.3)*30)
     p = subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r','30','-i','-','-c:v','libx264','-crf','12','-pix_fmt','yuv420p',o], stdin=subprocess.PIPE)
     for i in range(n):
