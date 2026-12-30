@@ -10,6 +10,7 @@ t = open(HERE+'/../tulumfee/reel.py').read(); ns = {}; exec(t[t.index('FACES = {
 c = open(HERE+'/../cancunreport/reel.py').read(); ns2 = {'__file__': HERE+'/../cancunreport/reel.py'}
 sys.argv = ['x', TMP, OUT]; exec(c.split('SHOTS = [')[0], ns2); AN = ns2['AN']; CREAM, BLACK, YEL = ns2['CREAM'], ns2['BLACK'], ns2['YEL']
 exec(open(os.environ['GUION']).read())  # define R (ver guiones/) y, si hace falta, FIX_EXTRA
+FACES.update(globals().get('CAJAS', {})); RECT = {'6330', *globals().get('CAJAS', {})}  # CAJAS en el guion: letreros y placas a difuminar
 FIX = [('tʃəlˈʌm','tuːlˈuːm'), ('pjˈuːblə','pwˈɛblə')] + globals().get('FIX_EXTRA', [])
 def voice():
     from kokoro_onnx import Kokoro
@@ -54,7 +55,7 @@ def frame(k, tt):
         for tr in FACES[k]:
             if not tr[0][0]-.02 <= tt <= tr[-1][0]+.4: continue
             b = [int(np.interp(tt, [q[0] for q in tr], [q[j] for q in tr])) for j in (1,2,3,4)]
-            cv2.rectangle(m, (b[0],b[1]), (b[2],b[3]), 1, -1) if k == '6330' else cv2.ellipse(m, ((b[0]+b[2])//2,(b[1]+b[3])//2), ((b[2]-b[0])//2,(b[3]-b[1])//2), 0, 0, 360, 1, -1)
+            cv2.rectangle(m, (b[0],b[1]), (b[2],b[3]), 1, -1) if k in RECT else cv2.ellipse(m, ((b[0]+b[2])//2,(b[1]+b[3])//2), ((b[2]-b[0])//2,(b[3]-b[1])//2), 0, 0, 360, 1, -1)
         m = cv2.GaussianBlur(m, (0,0), 3)[...,None]; im = (im*(1-m)+cv2.GaussianBlur(im, (0,0), 7)*m).astype(np.uint8)
     return im
 photos = {}
