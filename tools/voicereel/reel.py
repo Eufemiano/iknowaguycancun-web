@@ -1,5 +1,5 @@
 """Reel con voz en off (Kokoro, Apache 2.0), cortes al ritmo de la voz y subtítulos palabra por palabra.
-Uso: python3 reel.py <carpeta con clips> <carpeta tts con kokoro-v1.0.onnx y voices-v1.0.bin> <voz> <salida.mp4> [musica.mp3]
+Uso: GUION=guiones/x.py python3 reel.py <carpeta con clips> <carpeta tts con kokoro-v1.0.onnx y voices-v1.0.bin> <voz> <salida.mp4> [musica.mp3]
 La voz es de IA: activar la etiqueta de IA de Instagram al subirlo."""
 import sys, os, re, subprocess
 import cv2, numpy as np, soundfile as sf
@@ -9,26 +9,8 @@ TMP = SRC+'/v'; os.makedirs(TMP, exist_ok=True); W, H, FPS, SR = 720, 1280, 30, 
 t = open(HERE+'/../tulumfee/reel.py').read(); ns = {}; exec(t[t.index('FACES = {'):t.index('def blur_faces')], ns); FACES = ns['FACES']
 c = open(HERE+'/../cancunreport/reel.py').read(); ns2 = {'__file__': HERE+'/../cancunreport/reel.py'}
 sys.argv = ['x', TMP, OUT]; exec(c.split('SHOTS = [')[0], ns2); AN = ns2['AN']; CREAM, BLACK, YEL = ns2['CREAM'], ns2['BLACK'], ns2['YEL']
-# frase hablada, subtítulos (texto en pantalla | cuántas palabras habladas cubre), toma, (cx, cy, zoom inicio, zoom fin), pausa después
-R = [
- ("Going to the Tulum ruins?", [('TULUM RUINS?',5)], ('6335',.6), (.5,.62,1.0,1.06), .05),
- ("New ticket prices start January first.", [('NEW TICKET',2),('PRICES START',2),('JANUARY 1.',2)], ('6335',2.2,.6), (.45,.66,1.22,1.32), .18),
- ("Right now, it's two hundred sixty-five pesos.", [('RIGHT NOW,',2),('265 PESOS.',5)], ('6363.jpg',0), (.625,.5,1.0,1.18), .05),
- ("About thirteen dollars.", [('ABOUT $13.',3)], ('6363.jpg',0), (.80,.60,1.75,1.95), .18),
- ("Tulum's new price?", [("TULUM'S",1),('NEW PRICE?',2)], ('6340',.8), (.5,.5,1.0,1.1), .08),
- ("Not posted yet.", [('NOT POSTED',2),('YET.',1)], ('6359',.3), (.5,.5,1.0,1.08), .2),
- ("The one example so far, in Puebla.", [('THE ONE EXAMPLE',3),('SO FAR:',2),('PUEBLA.',2)], ('6349.jpg',0), (.46,.5,1.0,1.12), .05),
- ("Up twenty-five cents.", [('UP 25 CENTS.',3)], ('6342.jpg',0), (.48,.5,1.1,1.22), .2),
- ("So don't rush.", [('SO',1),("DON'T RUSH.",2)], ('6333',7.2), (.5,.5,1.0,1.08), .08),
- ("Just bring a few extra pesos.", [('JUST BRING',2),('A FEW EXTRA',3),('PESOS.',1)], ('6333',15.6), (.5,.55,1.05,1.2), .18),
- ("Skip the cart.", [('SKIP',1),('THE CART.',2)], ('6330',2.4), (.6,.58,1.0,1.12), .08),
- ("It's an eight-minute walk.", [("IT'S AN",2),('8-MINUTE WALK.',2)], ('6359',30.4), (.5,.5,1.0,1.12), .2),
- ("Go at eight in the morning.", [('GO AT',2),('8 AM.',4)], ('6340',12.6), (.5,.5,1.0,1.08), .08),
- ("Last entry is three thirty.", [('LAST ENTRY',2),('IS 3:30 PM.',3)], ('6340',25.4), (.55,.5,1.0,1.12), .22),
- ("Send this to whoever's planning Tulum.", [('SEND THIS TO',3),("WHOEVER'S",1),('PLANNING TULUM.',2)], ('6352.jpg',0), (.44,.5,1.0,1.12), .15),
- ("You know a guy.", [], None, None, .1),
- ("Tap WhatsApp on my profile.", [], None, None, .7)]
-FIX = [('tʃəlˈʌm','tuːlˈuːm'), ('pjˈuːblə','pwˈɛblə')]
+exec(open(os.environ['GUION']).read())  # define R (ver guiones/) y, si hace falta, FIX_EXTRA
+FIX = [('tʃəlˈʌm','tuːlˈuːm'), ('pjˈuːblə','pwˈɛblə')] + globals().get('FIX_EXTRA', [])
 def voice():
     from kokoro_onnx import Kokoro
     k = Kokoro(TTS+'/kokoro-v1.0.onnx', TTS+'/voices-v1.0.bin'); out = []
@@ -42,14 +24,17 @@ v = voice(); full = []; seg = []; pos = 0
 for (x, p), r in zip(v, R):
     pad = np.zeros(int(r[4]*SR)); seg.append((pos/SR, (pos+len(x)+len(pad))/SR, len(x)/SR)); full += [x, pad]; pos += len(x)+len(pad)
 sf.write(TMP+'/voz.wav', np.concatenate(full), SR); total = pos/SR
-def cap(txt, sc):  # subtítulo: una idea, dato clave en amarillo
-    key = bool(re.search(r'\d|TULUM RUINS|DON.T|NOT POSTED|SKIP|NEW PRICE', txt)); sz = 150
-    while ImageFont.truetype(AN, sz).getlength(txt) > W-120: sz -= 2
-    f = ImageFont.truetype(AN, max(20, int(sz*sc))); im = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(im); b = d.textbbox((0,0), txt, font=f); w, h = b[2]-b[0], b[3]-b[1]; x, y = (W-w)//2, 330-h//2
-    if key: d.rectangle((x-20, y-18, x+w+20, y+h+20), fill=YEL)
-    d.text((x-b[0], y-b[1]), txt, font=f, fill=BLACK if key else CREAM)
+def cap(txt, sc):  # subtítulo; 'JAN 2|AMNESIA' = fecha chica en crema + nombre en amarillo
+    parts = txt.split('|'); im = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(im); y = 330 if len(parts) == 1 else 215
+    for n, t in enumerate(parts):
+        key = n == 1 or (len(parts) == 1 and bool(KEY.search(t))); sz = 150 if len(parts) == 1 or n else 96
+        while ImageFont.truetype(AN, sz).getlength(t) > W-120: sz -= 2
+        f = ImageFont.truetype(AN, max(20, int(sz*sc))); b = d.textbbox((0,0), t, font=f); w, h = b[2]-b[0], b[3]-b[1]; x, yy = (W-w)//2, y-h//2
+        if key: d.rectangle((x-20, yy-18, x+w+20, yy+h+20), fill=YEL)
+        d.text((x-b[0], yy-b[1]), t, font=f, fill=BLACK if key else CREAM); y += 150
     sh = Image.new('RGBA', (W, H)); sh.putalpha(im.getchannel('A').filter(ImageFilter.GaussianBlur(10)))
     a = np.asarray(Image.alpha_composite(sh, im)).astype(np.float32); return a[...,2::-1], a[...,3:]/255
+KEY = re.compile(globals().get('RESALTAR', r'\d|TULUM RUINS|DON.T|NOT POSTED|SKIP|NEW PRICE'))
 cache = {}
 def C(txt, sc):
     if (txt, sc) not in cache: cache[txt, sc] = cap(txt, sc)
@@ -58,12 +43,12 @@ seal = cv2.cvtColor(np.asarray(ns2['seal']().convert('RGB')), cv2.COLOR_RGB2BGR)
 vid = subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-an','-c:v','libx264','-crf','18','-pix_fmt','yuv420p',TMP+'/v.mp4'], stdin=subprocess.PIPE)
 caps, cur, frames = {}, None, round(total*FPS)
 def frame(k, tt):
-    cp, last, im = caps.setdefault(k, [cv2.VideoCapture(f'{SRC}/{k}.mp4'), -1, None]); n = round(tt*cp.get(5))
+    cp, last, im = caps.setdefault(k, [cv2.VideoCapture(f'{HERE}/../../media/raw/{k}.mp4' if k.startswith('IMG') else f'{SRC}/{k}.mp4'), -1, None]); n = round(tt*cp.get(5))
     if n < last: cp.set(1, 0); last = -1
     while last < n:
         ok, i2 = cp.read(); last += 1
         if ok: im = i2
-    caps[k] = [cp, last, im]; im = cv2.resize(im, (W, H)) if im.shape[:2] != (H, W) else im
+    caps[k] = [cp, last, im]; im = cv2.resize(im, (W, H)) if k in FACES and im.shape[:2] != (H, W) else im
     if k in FACES:
         m = np.zeros((H, W), np.float32)
         for tr in FACES[k]:
